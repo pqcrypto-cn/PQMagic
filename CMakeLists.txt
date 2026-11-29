@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.16)
 
 # PQMagic version.
 project(PQMagic)
@@ -159,9 +159,9 @@ message(STATUS "Hash Component: SHAKE")
 endif()
 
 option(COMPILE_COMPONENT_LIBRARY "Compile each algorithm components into shared/static library." OFF)
-option(ENABLE_TEST "Enable build test binary" ON)
-option(ENABLE_BENCH "Enable build benchmark binary" ON)
-option(ENABLE_KAT "Enable build test-vector generators for reference implementations" ON)
+option(ENABLE_TEST "Include correctness and security tests in pqmagic_test" ON)
+option(ENABLE_BENCH "Build pqmagic_bench" ON)
+option(ENABLE_KAT "Include saved KATs in pqmagic_test" ON)
 
 # The newly imported reference implementations intentionally keep their
 # upstream, parameter-generic source layout.  Some helpers are inactive for a
@@ -278,6 +278,8 @@ set(PQMAGIC_SHARED_LIB_IMPORT_NAME "${LIBRARY_PREFIX}pqmagic_${PQMAGIC_VERSION}_
 endif()
 set(SUPPORT_ALG_OBJECT_TARGET "")
 set(PQMAGIC_EXTERNAL_LIBRARIES "")
+
+include(cmake/PQMagicCLI.cmake)
 
 add_subdirectory(hash/sm3) # Add sm3
 add_subdirectory(hash/keccak) # Add fips202
@@ -471,83 +473,9 @@ function(add_algorithm_test TARGET_NAME SOURCE_FILE ALG_NAME TYPE MODE)
         set(ADD_ALGO_TEST_MODE_NAMESPACE "")
     endif()
 
-    add_executable(${TARGET_NAME} ${SOURCE_FILE})
+    pqmagic_add_test_module(${TARGET_NAME} ${SOURCE_FILE})
     # target_link_libraries(${TARGET_NAME} PRIVATE pqmagic)  # use shared lib.
-    target_link_libraries(${TARGET_NAME} PRIVATE pqmagic_target)  # use shared lib.
-    add_dependencies(${TARGET_NAME} pqmagic_target)
-    set_target_properties(${TARGET_NAME} PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
-    )
-    # Include dir for using lib.
-    target_include_directories(${TARGET_NAME} PRIVATE 
-        ${CMAKE_CURRENT_SOURCE_DIR}/${TYPE}/${ALG_NAME}/${PQMAGIC_VERSION}
-    )
-
-    if (ALG_NAME STREQUAL "aigis-sig")
-        target_compile_definitions(${TARGET_NAME} PRIVATE 
-            AIGIS_SIG_MODE=${MODE}
-        )
-    elseif (ALG_NAME STREQUAL "dilithium")
-        target_compile_definitions(${TARGET_NAME} PRIVATE 
-            DILITHIUM_MODE=${MODE}
-        )
-    elseif (ALG_NAME STREQUAL "ml_dsa")
-        target_compile_definitions(${TARGET_NAME} PRIVATE 
-            ML_DSA_MODE=${MODE}
-        )
-    elseif (ALG_NAME STREQUAL "kyber")
-        target_compile_definitions(${TARGET_NAME} PRIVATE 
-            KYBER_K=${MODE}
-        )
-    elseif (ALG_NAME STREQUAL "aigis-enc")
-        target_compile_definitions(${TARGET_NAME} PRIVATE 
-            AIGIS_ENC_MODE=${MODE}
-        )
-    elseif (ALG_NAME STREQUAL "ml_kem")
-        target_compile_definitions(${TARGET_NAME} PRIVATE 
-            ML_KEM_MODE=${MODE}
-        )
-    elseif (ALG_NAME STREQUAL "slh_dsa")
-        target_compile_definitions(
-            ${TARGET_NAME} PRIVATE
-            SLH_DSA_MODE=${MODE} 
-            THASH=${ADD_ALGO_TEST_THASH}
-            SLH_DSA_HASH_MODE_NAMESPACE=${ADD_ALGO_TEST_MODE_NAMESPACE}
-        )
-    elseif (ALG_NAME STREQUAL "sphincs-a")
-        target_compile_definitions(
-            ${TARGET_NAME} PRIVATE
-            SPHINCS_A_MODE=${MODE} 
-            THASH=${ADD_ALGO_TEST_THASH}
-            SPHINCS_A_HASH_MODE_NAMESPACE=${ADD_ALGO_TEST_MODE_NAMESPACE}
-        )
-    endif()
-endfunction()
-
-# Used for add bench test binary
-function(add_algorithm_bench TARGET_NAME SOURCE_FILE ALG_NAME TYPE MODE)
-
-    # Define other argument.
-    set(options)
-    set(oneValueArgs THASH MODE_NAMESPACE)
-    set(multiValueArgs)
-
-    # Parse argumanets
-    cmake_parse_arguments(ADD_ALGO_TEST "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
-
-    if(NOT ADD_ALGO_TEST_THASH)
-        set(ADD_ALGO_TEST_THASH "")
-    endif()
-    if(NOT ADD_ALGO_TEST_MODE_NAMESPACE)
-        set(ADD_ALGO_TEST_MODE_NAMESPACE "")
-    endif()
-
-    add_executable(${TARGET_NAME} 
-                        ${SOURCE_FILE} 
-                        ${CMAKE_CURRENT_SOURCE_DIR}/utils/cpucycles.c
-                        ${CMAKE_CURRENT_SOURCE_DIR}/utils/speed_print.c)
-    # target_link_libraries(${TARGET_NAME} PRIVATE pqmagic_static)  # bench use static lib
-    target_link_libraries(${TARGET_NAME} PRIVATE pqmagic_static_target)  # bench use static lib
+    target_link_libraries(${TARGET_NAME} PRIVATE pqmagic_static_target)  # use shared lib.
     add_dependencies(${TARGET_NAME} pqmagic_static_target)
     set_target_properties(${TARGET_NAME} PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
@@ -598,25 +526,11 @@ function(add_algorithm_bench TARGET_NAME SOURCE_FILE ALG_NAME TYPE MODE)
     endif()
 endfunction()
 
-# TEST, BENCH, and KAT are default ON.
-
 if(ENABLE_TEST)
-    message(STATUS "TEST BINARY BUILD: ENABLED")
-else()
-    message(STATUS "TEST BINARY BUILD: DISABLED")
+    pqmagic_add_test_module(test_ternary_sampler utils/test_ternary_sampler.c)
+    pqmagic_add_test_module(test_iccs hash/iccs/test_iccs.c)
 endif()
 
-if(ENABLE_BENCH)
-    message(STATUS "BENCH BINARY BUILD: ENABLED")
-else()
-    message(STATUS "BENCH BINARY BUILD: DISABLED")
-endif()
-
-if(ENABLE_TEST OR ENABLE_BENCH)
-    link_directories(${CMAKE_BINARY_DIR})
-endif()
-
-set(ALL_EXECUTABLE_TARGET "")
 # KEM
 if(ENABLE_KYBER)
     if(ENABLE_TEST)
@@ -627,21 +541,9 @@ if(ENABLE_KYBER)
                 "${CMAKE_CURRENT_SOURCE_DIR}/kem/kyber/${PQMAGIC_VERSION}/test/test_kyber.c"
                 kyber kem ${KYBER_MODE}
             )
-            list(APPEND ALL_EXECUTABLE_TARGET test_kyber_${KYBER_MODE})
         endforeach()
     endif()
 
-    if(ENABLE_BENCH)
-        # Add Kyber bench
-        foreach(KYBER_MODE ${KYBER_MODES})
-            add_algorithm_bench(
-                bench_kyber_${KYBER_MODE}
-                "${CMAKE_CURRENT_SOURCE_DIR}/kem/kyber/${PQMAGIC_VERSION}/test/test_speed.c" 
-                kyber kem ${KYBER_MODE}
-            )
-            list(APPEND ALL_EXECUTABLE_TARGET bench_kyber_${KYBER_MODE})
-        endforeach()
-    endif()
 endif()
 
 if(ENABLE_ML_KEM)
@@ -653,21 +555,9 @@ if(ENABLE_ML_KEM)
                 "${CMAKE_CURRENT_SOURCE_DIR}/kem/ml_kem/${PQMAGIC_VERSION}/test/test_ml_kem.c"
                 ml_kem kem ${ML_KEM_MODE}
             )
-            list(APPEND ALL_EXECUTABLE_TARGET test_ml_kem_${ML_KEM_MODE})
         endforeach()
     endif()
 
-    if(ENABLE_BENCH)
-        # Add Kyber bench
-        foreach(ML_KEM_MODE ${ML_KEM_MODES})
-            add_algorithm_bench(
-                bench_ml_kem_${ML_KEM_MODE}
-                "${CMAKE_CURRENT_SOURCE_DIR}/kem/ml_kem/${PQMAGIC_VERSION}/test/test_speed.c" 
-                ml_kem kem ${ML_KEM_MODE}
-            )
-            list(APPEND ALL_EXECUTABLE_TARGET bench_ml_kem_${ML_KEM_MODE})
-        endforeach()
-    endif()
 endif()
 
 if(ENABLE_AIGIS_ENC)
@@ -679,21 +569,9 @@ if(ENABLE_AIGIS_ENC)
                 "${CMAKE_CURRENT_SOURCE_DIR}/kem/aigis-enc/${PQMAGIC_VERSION}/test/test_aigis_enc.c"
                 aigis-enc kem ${AIGIS_ENC_MODE}
             )
-            list(APPEND ALL_EXECUTABLE_TARGET test_aigis_enc_${AIGIS_ENC_MODE})
         endforeach()
     endif()
 
-    if(ENABLE_BENCH)
-        # Add Aigis-enc bench
-        foreach(AIGIS_ENC_MODE ${AIGIS_ENC_MODES})
-            add_algorithm_bench(
-                bench_aigis_enc_${AIGIS_ENC_MODE} 
-                "${CMAKE_CURRENT_SOURCE_DIR}/kem/aigis-enc/${PQMAGIC_VERSION}/test/test_speed.c" 
-                aigis-enc kem ${AIGIS_ENC_MODE}
-            )
-            list(APPEND ALL_EXECUTABLE_TARGET bench_aigis_enc_${AIGIS_ENC_MODE})
-        endforeach()
-    endif()
 endif()
 
 # SIG
@@ -706,21 +584,9 @@ if(ENABLE_DILITHIUM)
                 "${CMAKE_CURRENT_SOURCE_DIR}/sig/dilithium/${PQMAGIC_VERSION}/test/test_dilithium.c"
                 dilithium sig ${DILITHIUM_MODE}
             )
-            list(APPEND ALL_EXECUTABLE_TARGET test_dilithium_${DILITHIUM_MODE})
         endforeach()
     endif()
 
-    if(ENABLE_BENCH)
-        # Add Dilithium bench
-        foreach(DILITHIUM_MODE ${DILITHIUM_MODES})
-            add_algorithm_bench(
-                bench_dilithium_${DILITHIUM_MODE} 
-                "${CMAKE_CURRENT_SOURCE_DIR}/sig/dilithium/${PQMAGIC_VERSION}/test/test_speed.c" 
-                dilithium sig ${DILITHIUM_MODE}
-            )
-            list(APPEND ALL_EXECUTABLE_TARGET bench_dilithium_${DILITHIUM_MODE})
-        endforeach()
-    endif()
 endif()
 
 if(ENABLE_ML_DSA)
@@ -732,21 +598,9 @@ if(ENABLE_ML_DSA)
                 "${CMAKE_CURRENT_SOURCE_DIR}/sig/ml_dsa/${PQMAGIC_VERSION}/test/test_ml_dsa.c"
                 ml_dsa sig ${ML_DSA_MODE}
             )
-            list(APPEND ALL_EXECUTABLE_TARGET test_ml_dsa_${ML_DSA_MODE})
         endforeach()
     endif()
 
-    if(ENABLE_BENCH)
-        # Add Dilithium bench
-        foreach(ML_DSA_MODE ${ML_DSA_MODES})
-            add_algorithm_bench(
-                bench_ml_dsa_${ML_DSA_MODE} 
-                "${CMAKE_CURRENT_SOURCE_DIR}/sig/ml_dsa/${PQMAGIC_VERSION}/test/test_speed.c" 
-                ml_dsa sig ${ML_DSA_MODE}
-            )
-            list(APPEND ALL_EXECUTABLE_TARGET bench_ml_dsa_${ML_DSA_MODE})
-        endforeach()
-    endif()
 endif()
 
 if(ENABLE_AIGIS_SIG)
@@ -758,21 +612,9 @@ if(ENABLE_AIGIS_SIG)
                 "${CMAKE_CURRENT_SOURCE_DIR}/sig/aigis-sig/${PQMAGIC_VERSION}/test/test_aigis.c"
                 aigis-sig sig ${AIGIS_SIG_MODE}
             )
-            list(APPEND ALL_EXECUTABLE_TARGET test_aigis_sig_${AIGIS_SIG_MODE})
         endforeach()
     endif()
 
-    if(ENABLE_BENCH)
-        # Add Aigis-sig bench
-        foreach(AIGIS_SIG_MODE ${AIGIS_SIG_MODES})
-            add_algorithm_bench(
-                bench_aigis_sig_${AIGIS_SIG_MODE} 
-                "${CMAKE_CURRENT_SOURCE_DIR}/sig/aigis-sig/${PQMAGIC_VERSION}/test/test_speed.c" 
-                aigis-sig sig ${AIGIS_SIG_MODE}
-            )
-            list(APPEND ALL_EXECUTABLE_TARGET bench_aigis_sig_${AIGIS_SIG_MODE})
-        endforeach()
-    endif()
 endif()
 
 if(ENABLE_SLH_DSA)
@@ -796,36 +638,10 @@ if(ENABLE_SLH_DSA)
                     slh_dsa sig ${SLH_DSA_MODE} 
                     THASH ${THASH} MODE_NAMESPACE ${MODE_NAMESPACE}
                 )
-                list(APPEND ALL_EXECUTABLE_TARGET test_slh_dsa_${MODE_NAMESPACE}_${THASH})
             endforeach()
         endforeach()
     endif()
 
-    if(ENABLE_BENCH)
-        # Add SLH-DSA bench
-        foreach(SLH_DSA_MODE ${SLH_DSA_MODES})
-
-            set(MODE_NAMESPACE ${SLH_DSA_MODE})
-            string(REPLACE "-" "_" MODE_NAMESPACE "${MODE_NAMESPACE}")
-            string(REPLACE "slh_dsa_" "" MODE_NAMESPACE "${MODE_NAMESPACE}")
-
-            if(PQMAGIC_VERSION STREQUAL "adv")
-                message(FATAL_ERROR "Open Source Version Only Support PQMagic-std. Please set PQMAGIC_VERSION as \"std\" or contact as for further high performance support.")
-            else()
-                set(DIR_STR "${CMAKE_CURRENT_SOURCE_DIR}/sig/slh_dsa/${PQMAGIC_VERSION}/test/test_speed.c")
-            endif()
-
-            foreach(THASH ${SLH_DSA_THASH})
-                add_algorithm_bench(
-                    bench_slh_dsa_${MODE_NAMESPACE}_${THASH}
-                    ${DIR_STR}
-                    slh_dsa sig ${SLH_DSA_MODE}
-                    THASH ${THASH} MODE_NAMESPACE ${MODE_NAMESPACE}
-                )
-                list(APPEND ALL_EXECUTABLE_TARGET bench_slh_dsa_${MODE_NAMESPACE}_${THASH})
-            endforeach()
-        endforeach()
-    endif()
 endif()
 
 if(ENABLE_SPHINCS_A)
@@ -849,64 +665,14 @@ if(ENABLE_SPHINCS_A)
                     sphincs-a sig ${SPHINCS_A_MODE} 
                     THASH ${THASH} MODE_NAMESPACE ${MODE_NAMESPACE}
                 )
-                list(APPEND ALL_EXECUTABLE_TARGET test_sphincs_a_${MODE_NAMESPACE}_${THASH})
             endforeach()
         endforeach()
     endif()
 
-    if(ENABLE_BENCH)
-        # Add SPHINCS-Alpha bench
-        foreach(SPHINCS_A_MODE ${SPHINCS_A_MODES})
-
-            set(MODE_NAMESPACE ${SPHINCS_A_MODE})
-            string(REPLACE "-" "_" MODE_NAMESPACE "${MODE_NAMESPACE}")
-            string(REPLACE "sphincs_a_" "" MODE_NAMESPACE "${MODE_NAMESPACE}")
-
-            if(PQMAGIC_VERSION STREQUAL "adv")
-                message(FATAL_ERROR "Open Source Version Only Support PQMagic-std. Please set PQMAGIC_VERSION as \"std\" or contact as for further high performance support.")
-            else()
-                set(DIR_STR "${CMAKE_CURRENT_SOURCE_DIR}/sig/sphincs-a/${PQMAGIC_VERSION}/test/test_speed.c")
-            endif()
-
-            foreach(THASH ${SPHINCS_A_THASH})
-                add_algorithm_bench(
-                    bench_sphincs_a_${MODE_NAMESPACE}_${THASH}
-                    ${DIR_STR}
-                    sphincs-a sig ${SPHINCS_A_MODE}
-                    THASH ${THASH} MODE_NAMESPACE ${MODE_NAMESPACE}
-                )
-                list(APPEND ALL_EXECUTABLE_TARGET bench_sphincs_a_${MODE_NAMESPACE}_${THASH})
-            endforeach()
-        endforeach()
-    endif()
 endif()
 
-# Custom install all executable target.
-if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-install(CODE 
-    "
-    if(NOT EXISTS ${INSTALL_BIN_DIR})
-        file(MAKE_DIRECTORY ${INSTALL_BIN_DIR})
-    endif()
-    foreach(EXE_TARGET ${ALL_EXECUTABLE_TARGET})
-       message(STATUS \"Installing: ${INSTALL_BIN_DIR}/\${EXE_TARGET}\")
-       execute_process(COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_BINARY_DIR}/\${EXE_TARGET}${CMAKE_EXECUTABLE_SUFFIX} ${INSTALL_BIN_DIR}/\${EXE_TARGET})
-    endforeach()
-    "
-)
-else()
-install(CODE 
-    "
-    if(NOT EXISTS ${INSTALL_BIN_DIR})
-        file(MAKE_DIRECTORY ${INSTALL_BIN_DIR})
-    endif()
-    foreach(EXE_TARGET ${ALL_EXECUTABLE_TARGET})
-       message(STATUS \"Installing: ${INSTALL_BIN_DIR}/\${EXE_TARGET}\")
-       execute_process(COMMAND ln -s ${CMAKE_BINARY_DIR}/\${EXE_TARGET} ${INSTALL_BIN_DIR}/\${EXE_TARGET})
-    endforeach()
-    "
-)
-endif()
+
+pqmagic_finish_cli()
 
 # Install pqmagic api
 install(FILES

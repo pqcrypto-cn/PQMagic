@@ -55,64 +55,64 @@ static void iccs_kdf_squeezeblocks(uint8_t *output,
 
 #endif
 
-void kdf128(uint8_t *out, int outlen, uint8_t *in, int inlen)
+void kdf128(uint8_t *out, size_t outlen, uint8_t *in, size_t inlen)
 {
 #ifdef USE_ICCS
-	pseudoXOF(outlen * 8, in, inlen * 8, out);
+	pseudoXOF((uint64_t)outlen * 8, in, (uint64_t)inlen * 8, out);
 #elif defined(USE_SHA3)
 	shake128(out, outlen, in, inlen);
 #endif
 }
 
-void kdf256(uint8_t *out, int outlen, uint8_t *in, int inlen)
+void kdf256(uint8_t *out, size_t outlen, uint8_t *in, size_t inlen)
 {
 #ifdef USE_ICCS
-	pseudoXOF(outlen * 8, in, inlen * 8, out);
+	pseudoXOF((uint64_t)outlen * 8, in, (uint64_t)inlen * 8, out);
 #elif defined(USE_SHA3)
 	shake256(out, outlen, in, inlen);
 #endif
 }
 
-void kdf512(uint8_t *out, int outlen, uint8_t *in, int inlen)
+void kdf512(uint8_t *out, size_t outlen, uint8_t *in, size_t inlen)
 {
 #ifdef USE_ICCS
-	pseudoXOF(outlen * 8, in, inlen * 8, out);
+	pseudoXOF((uint64_t)outlen * 8, in, (uint64_t)inlen * 8, out);
 #elif defined(USE_SHA3)
 	shake512(out, outlen, in, inlen);
 #endif
 }
 
-void hash128(uint8_t *out, uint8_t *in, int inlen)
+void hash128(uint8_t *out, uint8_t *in, size_t inlen)
 {
 #ifdef USE_ICCS
-	pseudoXOF(128, in, inlen * 8, out);
+	pseudoXOF(128, in, (uint64_t)inlen * 8, out);
 #elif defined(USE_SHA3)
 	sha3_128(out, in, inlen);
 #endif
 }
 
-void hash256(uint8_t *out, uint8_t *in, int inlen)
+void hash256(uint8_t *out, uint8_t *in, size_t inlen)
 {
 #ifdef USE_ICCS
-	sm3hash(256, in, inlen * 8, out);
+	sm3hash(256, in, (uint64_t)inlen * 8, out);
 #elif defined(USE_SHA3)
 	sha3_256(out, in, inlen);
 #endif
 }
 
-void hash512(uint8_t *out, uint8_t *in, int inlen)
+void hash512(uint8_t *out, uint8_t *in, size_t inlen)
 {
 #ifdef USE_ICCS
-	pseudohash(512, in, inlen * 8, out);
+	pseudohash(512, in, (uint64_t)inlen * 8, out);
 #elif defined(USE_SHA3)
 	sha3_512(out, in, inlen);
 #endif
 }
 
-void hash1024(uint8_t *out, uint8_t *in, int inlen)
+void hash1024(uint8_t *out, uint8_t *in, size_t inlen)
 {
 #ifdef USE_ICCS
-	pseudohash(1024, in, inlen * 8, out);
+	pseudohash(1024, in, (uint64_t)inlen * 8, out);
 #elif defined(USE_SHA3)
 	sha3_1024(out, in, inlen);
 #endif
@@ -120,7 +120,7 @@ void hash1024(uint8_t *out, uint8_t *in, int inlen)
 
 void kdf128_absorb(kdfstate *state,
 				   const uint8_t *input,
-				   int inlen)
+				   size_t inlen)
 {
 #ifdef USE_SHA3
 	shake128_absorb(*state, input, inlen);
@@ -142,7 +142,7 @@ void kdf128_squeezeblocks(uint8_t *output,
 
 void kdf256_absorb(kdfstate *state,
 				   const uint8_t *input,
-				   int inlen)
+				   size_t inlen)
 {
 #ifdef USE_SHA3
 	shake256_absorb(*state, input, inlen);
@@ -164,7 +164,7 @@ void kdf256_squeezeblocks(uint8_t *output,
 
 void kdf512_absorb(kdfstate *state,
 				   const uint8_t *input,
-				   int inlen)
+				   size_t inlen)
 {
 #ifdef USE_SHA3
 	shake512_absorb(*state, input, inlen);

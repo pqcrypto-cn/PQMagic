@@ -106,6 +106,7 @@ void endomorphism_application_even_basis(ec_basis_t *bas,
     ibz_vec_4_finalize(&coeffs);
     ibz_mat_2x2_finalize(&mat);
     ibz_finalize(&content);
+    ibz_finalize(&tmp);
 }
 
 void id2iso_ideal_to_kernel_dlogs_odd(ibz_vec_2_t *vec,

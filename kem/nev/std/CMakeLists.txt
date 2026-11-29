@@ -30,29 +30,20 @@ foreach(NEV_MODE IN LISTS NEV_MODES)
     )
 
     if(ENABLE_TEST)
-        add_executable(test_nev_${NEV_MODE}
-            test/test_nev.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
+        pqmagic_add_test_module(test_nev_${NEV_MODE}
+            test/test_nev.c kat_test/KEM_AlgorithmInstance.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
         target_include_directories(test_nev_${NEV_MODE} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
         target_compile_definitions(test_nev_${NEV_MODE} PRIVATE
             PARAMS=${NEV_PARAM} USE_SHA3 PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
         target_compile_options(test_nev_${NEV_MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
         set_target_properties(test_nev_${NEV_MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-        add_test(NAME nev_${NEV_MODE}_correctness COMMAND test_nev_${NEV_MODE})
     endif()
 
-    if(ENABLE_BENCH)
-        add_executable(bench_nev_${NEV_MODE}
-            test/test_speed.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
-        target_include_directories(bench_nev_${NEV_MODE} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-        target_compile_definitions(bench_nev_${NEV_MODE} PRIVATE
-            PARAMS=${NEV_PARAM} USE_SHA3 PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
-        target_compile_options(bench_nev_${NEV_MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
-        set_target_properties(bench_nev_${NEV_MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-    endif()
+
 
     if(ENABLE_KAT)
         set(KAT_TARGET kat_nev_${NEV_MODE})
-        add_executable(${KAT_TARGET}
+        pqmagic_add_test_module(${KAT_TARGET}
             poly.c ntt.c owpke.c verify.c sample.c pack.c cca.c cpa.c
             symmetrics/hashkdf.c symmetrics/fips202.c symmetrics/auxfunc.c
             kat_test/rng.c kat_test/drng.c kat_test/KEM_AlgorithmInstance.c kat_test/KAT_KEM.c)

@@ -250,6 +250,7 @@ int keygen(pike_sk_t *sk, pike_pk_t *pk)
 
     E01.E1 = hd_isog.codomain.E1;
     E01.E2 = hd_isog.codomain.E2;
+    free(hd_isog.steps);
     theta_chain_comput_strategy(&hd_isog, TORSION_PLUS_EVEN_POWER - 2, &E01, &output_points[0], &output_points[1], &output_points[2], strategies[2], 1);
 
     copy_point(&tmpS.P1, &EA_Tmin.P);
@@ -529,6 +530,7 @@ int keygen(pike_sk_t *sk, pike_pk_t *pk)
     ibz_finalize(&q_bound);
     quat_alg_elem_finalize(&tau);
     quat_left_ideal_finalize(&ideal);
+    free(hd_isog.steps);
     return 1;
 }
 
@@ -1026,6 +1028,7 @@ int decrypt(unsigned char *m, size_t *m_len, const pike_ct_t *ct, const pike_sk_
     ibz_finalize(&ressqr);
     ibz_finalize(&restmp);
     ibz_finalize(&res);
+    free(hd_isog.steps);
     return 1;
 }
 
@@ -1135,7 +1138,13 @@ int ct_decode(pike_ct_t *ct, const unsigned char *encoded_ct)
 
     memcpy(ct->ct, encoded_ct + offset, PIKE_COMPRESSED_SHARED_SECRET_BYTES);
 
-    return 1;
+    /* Check bytes before any curve reconstruction: reduction must not create
+     * a second accepted encoding of the same ciphertext. */
+    if (ct->hint_B[0] < 0 || ct->hint_B[1] < 0 ||
+        ct->hint_AB[0] < 0 || ct->hint_AB[1] < 0) return 0;
+    unsigned char canonical[PIKE_COMPRESSED_CT_ENCODED_BYTES];
+    ct_encode(canonical, ct);
+    return memcmp(canonical, encoded_ct, sizeof(canonical)) == 0;
 }
 
 int pk_encode(unsigned char *out, pike_pk_t *pk)
@@ -1210,7 +1219,11 @@ int pk_decode(pike_pk_t *pk, const unsigned char *in)
     pk->sclpls_label = in[offset++] ? true : false;
     pk->sclmin_label = in[offset++] ? true : false;
 
-    return 1;
+    if (pk->hintpls[0] <= 0 || pk->hintpls[1] <= 0 ||
+        pk->hintmin[0] <= 0 || pk->hintmin[1] <= 0) return 0;
+    unsigned char canonical[PIKE_COMPRESSED_PK_ENCODED_BYTES];
+    pk_encode(canonical, pk);
+    return memcmp(canonical, in, sizeof(canonical)) == 0;
 }
 
 int sk_encode(unsigned char *out, const pike_sk_t *sk)

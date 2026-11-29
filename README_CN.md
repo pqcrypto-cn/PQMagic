@@ -51,66 +51,70 @@ PQMagic-std 和 PQMagic-adv 版本的其余详细测试数据请见官网 https:
 
 ### 使用CMake
 
-- QIMEN-PIKE 的 Reference 实现依赖 GMP；启用 `ENABLE_QIMEN_PIKE`（默认开启）时，请先安装 GMP 开发库。
+需要 CMake 3.16+、支持 C++17 的编译器、Python 3.9+（仅用于配置生成注册表）。默认启用的 QIMEN-PIKE 需要 GMP，KAT 需要 OpenSSL 和 zlib 开发库。macOS 静态库构建还需 `gar`（Homebrew `binutils`）。
 
-- 执行下述命令：
-  
-  ```bash
-  mkdir build
-  cd build
-  cmake ..
-  make
-  make install
-  ```
+```sh
+cmake -S . -B build-cli -DUSE_SHAKE=ON
+cmake --build build-cli -j
+./build-cli/pqmagic_test
+./build-cli/pqmagic_bench
+```
 
-  - 最终在 `build/bin` 目录下会生成相应算法的正确性测试程序 (`test_xxxx`) 和性能测试程序 (`bench_xxxx`)
-  - 在 `/usr/local/lib` 目录下会生成相应的动态链接库和静态链接库
-  - 在 `/usr/local/include` 目录下会给出使用动态/静态链接库所必须的头文件
+只生成两个可执行程序，动态库和静态库照常生成。`pqmagic_test` 默认包含正确性、KAT、安全回归和兼容性检查；仅失败时展开诊断。`pqmagic_bench` 统一输出 `us/op` 与 `ops/s`，默认每项计时 10 次，签名消息为 32 字节。
 
-- 指定 install 目录：
-  
-  ```bash
-  cmake -DCMAKE_INSTALL_PREFIX=/path/to/your/installdir ..
-  ```
+```sh
+./build-cli/pqmagic_test --alg ml-kem
+./build-cli/pqmagic_test --alg ml-kem --param 768 --kind kat
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --iterations 100
+./build-cli/pqmagic_test --list
+./build-cli/pqmagic_test --alg slh-dsa --list
+```
 
-  - 此时 `build/bin` 目录下仍然会生成相应算法的正确性测试程序 (`test_xxxx`) 和性能测试程序 (`bench_xxxx`)
-  - 动态/静态链接库和头文件会被放置于 `/path/to/your/installdir/` 目录下的 `lib/` 和 `include/` 目录中
+算法名不区分大小写，`aigis-sig+` 和 `aigis-sig-plus` 均可。两个程序的 `--list` 都会直接列出已编入的算法及其完整参数名称，例如 `ml-kem` 对应 `512, 768, 1024`；长列表自动换行。配合 `--alg` 只查看指定算法的参数，列出的名称可直接传给 `--param`。裁剪构建只列出实际启用的参数。未知选项或没有匹配项返回非零状态；测试失败也返回非零状态。
+
+`ENABLE_TEST` 控制正确性/安全回归，`ENABLE_KAT` 控制向量检查，`ENABLE_BENCH` 控制性能程序，默认均开启。三项均关闭时仅构建库，无需 Python、OpenSSL 或 zlib 测试依赖。
+
+需要安装时，在首次配置新构建目录时添加 `-DCMAKE_INSTALL_PREFIX=/path/to/install`，然后执行 `cmake --install build-cli`。程序位于安装目录的 `bin/`，库和头文件位于 `lib/`、`include/`，向量位于 `share/pqmagic/test_vectors/`。运行两个程序均不需要 Python；移动向量后可用 `pqmagic_test --vectors DIR` 指定位置。
+
+KAT 按算法放在 `test_vectors/`，文件名区分哈希与参数，例如 `ml-kem/sm3-768.txt`、`ml-kem/fips202-768.txt`；NGCC 原提交统一放在 `ngcc/`。详见 [KAT 说明](test_vectors/README.md)。额外回归数据位于 `tests/regression/`，不计入 KAT 通过数。
 
 - 切换底层 Hash 函数
 
   - 默认选择的是 SM3，或者可以显式选择：
 
     ```bash
-    cmake .. -DUSE_SM3=ON
+    cmake -S . -B build-cli -DUSE_SM3=ON
     ```
 
   - 切换为 SHAKE
 
     ```bash
-    cmake .. -DUSE_SHAKE=ON
+    cmake -S . -B build-cli -DUSE_SHAKE=ON
     ```
 
 - 指定算法参数：
 
   ```bash
-  cmake .. -DSOME_PARAM=2 -DOTHER_PARAM=OFF
+  cmake -S . -B build-cli -DSOME_PARAM=2 -DOTHER_PARAM=OFF
   ```
 
   - 可以通过在使用 `cmake` 的时候指定算法模式来控制编译时算法选取的参数
-  - ML-KEM: 可以选取 `ML_KEM_MODE` 为 `512,768,1024`（默认为全部）
-  - Kyber: 可以选取 `KYBER_MODE` 为 `2,3,4`（默认为全部）
-  - Aigis-enc: 可以选取 `AIGIS_ENC_MODE` 为 `1,2,3,4`（默认为全部）
-  - ML-DSA: 可以选取 `ML_DSA_MODE` 为 `44,65,87`（默认为全部）
-  - SLH-DSA: 可以选取 `SLH_DSA_MODE` 默认为 SHA2/SHAKE 哈希的全部模式(`[128|192|256][f|s]`)以及 SM3 的 `128f/s` 模式
-  - Dilithium: 可以选取 `DILITHIUM_MODE` 为 `2,3,5`（默认为全部）
-  - Aigis-sig: 可以选取 `AIGIS_SIG_MODE` 为 `1,2,3`（默认为全部）
-  - SPHINCS-Alpha: 可以选取 `SPHINCS_A_MODE` 默认为 SHA2/SHAKE 哈希的全部模式(`[128|192|256][f|s]`)以及 SM3 的 `128f/s` 模式
+  - ML-KEM: 可以选取 `ML_KEM_MODES` 为 `512,768,1024`（默认为全部）
+  - Kyber: 可以选取 `KYBER_MODES` 为 `2,3,4`（默认为全部）
+  - Aigis-enc: 可以选取 `AIGIS_ENC_MODES` 为 `1,2,3,4`（默认为全部）
+  - ML-DSA: 可以选取 `ML_DSA_MODES` 为 `44,65,87`（默认为全部）
+  - SLH-DSA: 可以选取 `SLH_DSA_MODES` 默认为 SHA2/SHAKE 哈希的全部模式(`[128|192|256][f|s]`)以及 SM3 的 `128f/s` 模式
+  - Dilithium: 可以选取 `DILITHIUM_MODES` 为 `2,3,5`（默认为全部）
+  - Aigis-sig: 可以选取 `AIGIS_SIG_MODES` 为 `1,2,3`（默认为全部）
+  - SPHINCS-Alpha: 可以选取 `SPHINCS_A_MODES` 默认为 SHA2/SHAKE 哈希的全部模式(`[128|192|256][f|s]`)以及 SM3 的 `128f/s` 模式
   - 可以通过设置 `ENABLE_ML_KEM`、`ENABLE_KYBER`、`ENABLE_AIGIS_ENC`、`ENABLE_ML_DSA`、`ENABLE_SLH_DSA`、`ENABLE_DILITHIUM`、`ENABLE_AIGIS_SIG` 和 `ENABLE_SPHINCS_A`为 `OFF` 来移除相应的算法（默认均为`ON`）
   - 新增 Reference 实现可分别通过 `ENABLE_AIGIS_ENC_PLUS`、`ENABLE_NEV`、`ENABLE_QIMEN_PIKE`、`ENABLE_NEV_AKE`、`ENABLE_AIGIS_SIG_PLUS` 和 `ENABLE_RESOLVED_ALPHA` 控制（默认均为 `ON`）
   - `NEV-AKE` 是认证密钥交换协议，不是 KEM，因此源码位于 `kex/nev-ake/std`；QIMEN-PIKE 是 KEM，源码位于 `kem/qimen-pike/std`；其余新增算法分别位于 `kem` 或 `sig` 目录
-  - 使用 `-DENABLE_KAT=ON` 构建新增算法的已知答案测试；构建后可在 `build` 目录执行 `ctest --output-on-failure`
+  - KAT 来源与覆盖边界见 [向量说明](test_vectors/README.md)。自动化可用 `ctest --test-dir build-cli --output-on-failure -j 4`，所有算法检查均调用同一个 `pqmagic_test`。
 
 ### 使用 Makefile
+
+以下为旧的单算法开发入口；日常测试和性能评估使用上面的两个统一程序。
 
 - PQMagic-std 也在对应算法的文件夹内提供了 Makefile 文件
 

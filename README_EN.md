@@ -53,66 +53,70 @@ Please refer to our website (https://pqcrypto.dev/benchmarking/) to see more det
 
 ### Use CMake
 
-- The QIMEN-PIKE reference implementation requires GMP. Install the GMP development package when `ENABLE_QIMEN_PIKE` is enabled (the default).
+Requires CMake 3.16+, a C++17 compiler, and Python 3.9+ for configuration only. QIMEN-PIKE requires GMP; KAT support requires OpenSSL and zlib development libraries. macOS also needs `gar` (Homebrew `binutils`) for the existing static-library build.
 
-- Use following command:
-  
-  ```bash
-  mkdir build
-  cd build
-  cmake ..
-  make
-  make install
-  ```
+```sh
+cmake -S . -B build-cli -DUSE_SHAKE=ON
+cmake --build build-cli -j
+./build-cli/pqmagic_test
+./build-cli/pqmagic_bench
+```
 
-  - The correctness test binaries (`test_xxxx`) and benchmark binaries (`bench_xxxx`) are containd in `build/bin` dirctory.
-  - The shared/static library files are contained in `/usr/local/lib`
-  - The header files are contained in `/usr/local/include`
+The build produces two executables alongside the shared and static libraries. `pqmagic_test` includes correctness, KAT, security and compatibility checks, with detailed diagnostics only on failure. `pqmagic_bench` reports `us/op` and `ops/s`, using 10 timed operations by default and 32-byte signature messages.
 
-- Specify the install dir:
-  
-  ```bash
-  cmake -DCMAKE_INSTALL_PREFIX=/path/to/your/installdir ..
-  ```
+```sh
+./build-cli/pqmagic_test --alg ml-kem
+./build-cli/pqmagic_test --alg ml-kem --param 768 --kind kat
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --iterations 100
+./build-cli/pqmagic_test --list
+./build-cli/pqmagic_test --alg slh-dsa --list
+```
 
-  - The correctness test binaries (`test_xxxx`) and benchmark binaries (`bench_xxxx`) are still containd in `build/bin` dirctory.
-  - The shared/static library files and header files are placed in `/path/to/your/installdir/lib` and `/path/to/your/installdir/include` respectively.
+Algorithm names are case-insensitive; both `aigis-sig+` and `aigis-sig-plus` work. In both programs, `--list` shows each enabled algorithm and its full parameter names, such as `512, 768, 1024` for `ml-kem`, wrapping long lists onto additional lines. Add `--alg` to show only that algorithm's parameters. Use any listed name with `--param`; trimmed builds list only enabled parameters. Invalid selections and failed tests return nonzero exit codes.
+
+`ENABLE_TEST`, `ENABLE_KAT` and `ENABLE_BENCH` are on by default. Turn all three off for a library-only build without Python, OpenSSL or zlib test dependencies.
+
+To install, set `-DCMAKE_INSTALL_PREFIX=/path/to/install` when first configuring a new build directory, then run `cmake --install build-cli`. Programs go in `bin/`, libraries in `lib/`, headers in `include/`, and vectors in `share/pqmagic/test_vectors/`. Neither program needs Python at runtime. Use `pqmagic_test --vectors DIR` to select another vector location.
+
+KAT files are grouped by algorithm under `test_vectors/`, with hash and parameter in the filename, such as `ml-kem/sm3-768.txt` and `ml-kem/fips202-768.txt`. NGCC submissions stay under `ngcc/`. See the [KAT guide](test_vectors/README.md) for filenames and sources. Additional regression data lives in `tests/regression/` and is counted separately from KATs.
 
 - Select hash function
 
   - Default use SM3 or using:
 
     ```bash
-    cmake .. -DUSE_SM3=ON
+    cmake -S . -B build-cli -DUSE_SM3=ON
     ```
 
   - Choose SHAKE by using following command:
   
     ```bash
-    cmake .. -DUSE_SHAKE=ON
+    cmake -S . -B build-cli -DUSE_SHAKE=ON
     ```
 
 - Specify the parameters of algorithms:
 
   ```bash
-  cmake .. -DSOME_PARAM=2 -DOTHER_PARAM=OFF
+  cmake -S . -B build-cli -DSOME_PARAM=2 -DOTHER_PARAM=OFF
   ```
   
   - One can specify the parameters using `cmake`
-  - ML-KEM: One can set `ML_KEM_MODE` as `512,768,1024` (default set all) to change different ML-KEM parameters.
-  - Kyber: One can set `KYBER_MODE` as `2,3,4` (default set all) to change different Kyber parameters.
-  - Aigis-enc: One can set `AIGIS_ENC_MODE` as `1,2,3,4` (default set all) to change different Aigis-enc parameters.
-  - ML-DSA: One can set `ML_DSA_MODE` as `44,65,87` (default set all) to change different ML-DSA parameters.
-  - SLH-DSA: One can set `SLH_DSA_MODE` as `[128|192|256][f|s]` mode with SHA2/SHAKE and `128f/s` with SM3
-  - Dilithium: One can set `DILITHIUM_MODE` as `2,3,5` (default set all) to change different Dilithium parameters.
-  - Aigis-sig: One can set `AIGIS_SIG_MODE` as `1,2,3` (default set all) to change different Aigis-sig parameters.
-  - SPHINCS-Alpha: One can set `SPHINCS_A_MODE` as `[128|192|256][f|s]` mode with SHA2/SHAKE and `128f/s` with SM3
+  - ML-KEM: One can set `ML_KEM_MODES` as `512,768,1024` (default set all) to change different ML-KEM parameters.
+  - Kyber: One can set `KYBER_MODES` as `2,3,4` (default set all) to change different Kyber parameters.
+  - Aigis-enc: One can set `AIGIS_ENC_MODES` as `1,2,3,4` (default set all) to change different Aigis-enc parameters.
+  - ML-DSA: One can set `ML_DSA_MODES` as `44,65,87` (default set all) to change different ML-DSA parameters.
+  - SLH-DSA: One can set `SLH_DSA_MODES` as `[128|192|256][f|s]` mode with SHA2/SHAKE and `128f/s` with SM3
+  - Dilithium: One can set `DILITHIUM_MODES` as `2,3,5` (default set all) to change different Dilithium parameters.
+  - Aigis-sig: One can set `AIGIS_SIG_MODES` as `1,2,3` (default set all) to change different Aigis-sig parameters.
+  - SPHINCS-Alpha: One can set `SPHINCS_A_MODES` as `[128|192|256][f|s]` mode with SHA2/SHAKE and `128f/s` with SM3
   - Set `ENABLE_ML_KEM`、`ENABLE_KYBER`、`ENABLE_AIGIS_ENC`、`ENABLE_ML_DSA`、`ENABLE_SLH_DSA`、`ENABLE_DILITHIUM`、`ENABLE_AIGIS_SIG` or `ENABLE_SPHINCS_A` as `OFF` to remove related algorithm out of the compiled binaries and libraries (default `ON`).
   - The new reference implementations can be controlled with `ENABLE_AIGIS_ENC_PLUS`, `ENABLE_NEV`, `ENABLE_QIMEN_PIKE`, `ENABLE_NEV_AKE`, `ENABLE_AIGIS_SIG_PLUS`, and `ENABLE_RESOLVED_ALPHA` (all default to `ON`).
   - `NEV-AKE` is an authenticated key-exchange protocol rather than a KEM, so it is located under `kex/nev-ake/std`; QIMEN-PIKE is a KEM under `kem/qimen-pike/std`; the other additions live under `kem` or `sig`.
-  - Configure with `-DENABLE_KAT=ON` to build the new known-answer tests, then run `ctest --output-on-failure` from the build directory.
+  - See [vector sources and coverage](test_vectors/README.md). For automation, run `ctest --test-dir build-cli --output-on-failure -j 4`; every algorithm check uses the same `pqmagic_test` executable.
 
 ### Use Makefile
+
+These are legacy per-algorithm development entry points. Use the two unified programs above for routine testing and benchmarking.
 
 - PQMagic-std could also be compiled via provided Makefile.
 

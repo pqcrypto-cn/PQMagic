@@ -339,21 +339,14 @@ lucas_sequence(fp_t *out, const fp_t *x, const digit_t *exp, const int size)
             fp_mul(&cross, &v0, &v1);
             fp_sub(&cross, &cross, &tmp);
 
-            if (bit == 1) {
-                // v0 <- v0 * v1 - tmp
-                fp_copy(&v0, &cross);      
-                
-                // v1 <- v1^2 - 2
-                fp_sqr(&v1, &v1);          
-                fp_sub(&v1, &v1, &two);    
-            } else {
-                // v1 <- v0 * v1 - tmp
-                fp_copy(&v1, &cross);      
-                
-                // v0 <- v0^2 - 2
-                fp_sqr(&v0, &v0);          
-                fp_sub(&v0, &v0, &two);    
-            }
+            /* Swap the selected operand into v0, then restore ladder order.
+             * The field API expects an all-zero or all-one 32-bit mask. */
+            uint32_t mask = 0U - (uint32_t)bit;
+            fp_cswap(&v0, &v1, mask);
+            fp_sqr(&v0, &v0);
+            fp_sub(&v0, &v0, &two);
+            fp_copy(&v1, &cross);
+            fp_cswap(&v0, &v1, mask);
         }
     }
     fp_copy(out, &v0);

@@ -53,8 +53,8 @@ static int decode_digit_array_le(digit_t *digits, const unsigned char *in, size_
 static int derive_dummy_m(unsigned char *dummy_m, const unsigned char *sk, unsigned long long sk_len_bytes, const unsigned char *ct, unsigned long long ct_len_bytes);
 static int derive_gm(unsigned char *gm, const unsigned char *m);
 static int encode_ct_for_kdf(unsigned char *encoded_ct, const pike_ct_t *ct_obj);
-static int derive_ss_from_m_and_ct(unsigned char *ss, const unsigned char *m, const pike_ct_t *ct_obj);
-static int compare_ct_for_kdf(const pike_ct_t *lhs, const pike_ct_t *rhs, int *is_equal);
+static int derive_ss_from_m_and_ct(unsigned char *ss, const unsigned char *m, const unsigned char *ct_bytes);
+static int compare_ct_for_kdf(const unsigned char *received, const pike_ct_t *rhs, int *is_equal);
 
 unsigned long long kem_get_pk_len_bytes()
 {
@@ -121,6 +121,8 @@ int kem_enc(
     unsigned char m[PIKE_SS_BYTES];
     unsigned char gm[PIKE_SS_BYTES];
 
+    if (ss_len_bytes) *ss_len_bytes = 0;
+    if (ct_len_bytes) *ct_len_bytes = 0;
     if (NULL == pk || NULL == ss || NULL == ss_len_bytes || NULL == ct || NULL == ct_len_bytes)
     {
         return NGCC_KEM_ERROR;
@@ -151,11 +153,11 @@ int kem_enc(
     {
         return NGCC_KEM_ERROR;
     }
-    if (0 != derive_ss_from_m_and_ct(ss, m, &ct_obj))
+    if (0 != serialize_ct(ct, &ct_obj))
     {
         return NGCC_KEM_ERROR;
     }
-    if (0 != serialize_ct(ct, &ct_obj))
+    if (0 != derive_ss_from_m_and_ct(ss, m, ct))
     {
         return NGCC_KEM_ERROR;
     }
@@ -180,6 +182,7 @@ int kem_dec(
     size_t m_len;
     int is_valid;
 
+    if (ss_len_bytes) *ss_len_bytes = 0;
     if (NULL == sk || NULL == ct || NULL == ss || NULL == ss_len_bytes)
     {
         return NGCC_KEM_ERROR;
@@ -214,7 +217,7 @@ int kem_dec(
 
     if (1 != decrypt(m, &m_len, &ct_obj, &sk_obj) || m_len != PIKE_SS_BYTES)
     {
-        if (0 != derive_ss_from_m_and_ct(ss, dummy_m, &ct_obj))
+        if (0 != derive_ss_from_m_and_ct(ss, dummy_m, ct))
         {
             return NGCC_KEM_ERROR;
         }
@@ -230,14 +233,14 @@ int kem_dec(
     {
         return NGCC_KEM_ERROR;
     }
-    if (0 != compare_ct_for_kdf(&ct_obj, &ct_ref, &is_valid))
+    if (0 != compare_ct_for_kdf(ct, &ct_ref, &is_valid))
     {
         return NGCC_KEM_ERROR;
     }
 
     if (is_valid)
     {
-        if (0 != derive_ss_from_m_and_ct(ss, m, &ct_obj))
+        if (0 != derive_ss_from_m_and_ct(ss, m, ct))
         {
             return NGCC_KEM_ERROR;
         }
@@ -245,7 +248,7 @@ int kem_dec(
         return NGCC_KEM_SUCCESS;
     }
 
-    if (0 != derive_ss_from_m_and_ct(ss, dummy_m, &ct_obj))
+    if (0 != derive_ss_from_m_and_ct(ss, dummy_m, ct))
     {
         return NGCC_KEM_ERROR;
     }
@@ -573,21 +576,18 @@ static int encode_ct_for_kdf(unsigned char *encoded_ct, const pike_ct_t *ct_obj)
     return (1 == ct_encode(encoded_ct, &ct_copy)) ? NGCC_KEM_SUCCESS : NGCC_KEM_ERROR;
 }
 
-static int derive_ss_from_m_and_ct(unsigned char *ss, const unsigned char *m, const pike_ct_t *ct_obj)
+static int derive_ss_from_m_and_ct(unsigned char *ss, const unsigned char *m, const unsigned char *ct_bytes)
 {
     unsigned char material[PIKE_SS_BYTES + PIKE_CT_ENCODE_BYTES_SZ];
 
-    if (NULL == ss || NULL == m || NULL == ct_obj)
+    if (NULL == ss || NULL == m || NULL == ct_bytes)
     {
         return NGCC_KEM_ERROR;
     }
 
     memset(material, 0, sizeof(material));
     memcpy(material, m, PIKE_SS_BYTES);
-    if (0 != encode_ct_for_kdf(material + PIKE_SS_BYTES, ct_obj))
-    {
-        return NGCC_KEM_ERROR;
-    }
+    memcpy(material + PIKE_SS_BYTES, ct_bytes, PIKE_CT_ENCODE_BYTES_SZ);
 
     if (0 != pike_xof(ss, (size_t)PIKE_SS_BYTES, material, sizeof(material)))
     {
@@ -597,27 +597,23 @@ static int derive_ss_from_m_and_ct(unsigned char *ss, const unsigned char *m, co
     return NGCC_KEM_SUCCESS;
 }
 
-static int compare_ct_for_kdf(const pike_ct_t *lhs, const pike_ct_t *rhs, int *is_equal)
+static int compare_ct_for_kdf(const unsigned char *received, const pike_ct_t *rhs, int *is_equal)
 {
-    unsigned char lhs_enc[PIKE_CT_ENCODE_BYTES_SZ];
     unsigned char rhs_enc[PIKE_CT_ENCODE_BYTES_SZ];
 
-    if (NULL == lhs || NULL == rhs || NULL == is_equal)
+    if (NULL == received || NULL == rhs || NULL == is_equal)
     {
         return NGCC_KEM_ERROR;
     }
 
-    memset(lhs_enc, 0, sizeof(lhs_enc));
     memset(rhs_enc, 0, sizeof(rhs_enc));
-    if (0 != encode_ct_for_kdf(lhs_enc, lhs))
-    {
-        return NGCC_KEM_ERROR;
-    }
     if (0 != encode_ct_for_kdf(rhs_enc, rhs))
     {
         return NGCC_KEM_ERROR;
     }
 
-    *is_equal = (0 == memcmp(lhs_enc, rhs_enc, sizeof(lhs_enc))) ? 1 : 0;
+    unsigned int difference = 0;
+    for (size_t i = 0; i < sizeof(rhs_enc); ++i) difference |= received[i] ^ rhs_enc[i];
+    *is_equal = difference == 0;
     return NGCC_KEM_SUCCESS;
 }

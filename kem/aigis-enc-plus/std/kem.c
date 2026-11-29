@@ -14,9 +14,9 @@ int mkem_keygen(uint8_t *pk, uint8_t *sk)
   owcpa_keypair(pk, sk);
   for(i=0;i<PK_BYTES;i++)
     sk[POLYVEC_BYTES + i] = pk[i];
-  Hash(sk+SK_BYTES-2*SEED_BYTES,pk,PK_BYTES); 
+  Hash(sk+SK_BYTES-2*SEED_BYTES,pk,PK_BYTES);
   randombytes(sk + SK_BYTES - SEED_BYTES, SEED_BYTES);/* Value z for implicit reject */
-  
+
   return 0;
 }
 
@@ -32,14 +32,14 @@ int mkem_enc(uint8_t *pk, uint8_t *ss, uint8_t *ct)
 	Hash2(kr, buf, 2*SEED_BYTES);
 
 	owcpa_enc(ct, buf, pk, kr + SEED_BYTES);                                         /* encrypt the pre-k using kr */
-	memcpy(ss, kr, SEED_BYTES);                                       /* hash concatenation of pre-k and H(c) to k */
+	memcpy(ss, kr, SEED_BYTES);                                       /* Successful encapsulation key. */
   return 0;
 }
 
 
 int mdkem_enc(uint8_t *pk, uint8_t *rnd,uint8_t *ss, uint8_t *ct)
 {
-	uint8_t  kr[SEED_BYTES];                                        /* Will contain key, coins */
+	uint8_t  kr[2*SEED_BYTES];                                        /* Will contain key, coins */
 	uint8_t buf[3 * SEED_BYTES];
 
 	memcpy(buf, rnd, SEED_BYTES);
@@ -48,7 +48,7 @@ int mdkem_enc(uint8_t *pk, uint8_t *rnd,uint8_t *ss, uint8_t *ct)
 	Hash2(kr, buf, 2*SEED_BYTES);
 
 	owcpa_enc(ct, buf, pk, kr + SEED_BYTES);                                         /* encrypt the pre-k using kr */
-	memcpy(ss, kr, SEED_BYTES);                                     /* hash concatenation of pre-k and H(c) to k */
+	memcpy(ss, kr, SEED_BYTES);                                     /* Successful encapsulation key. */
 	return 0;
 }
 
@@ -73,11 +73,10 @@ int mkem_dec(uint8_t *sk, uint8_t *ct, uint8_t *ss)
 
 	fail = verify(ct, cmp, CT_BYTES);
 
-	memcpy(buf2, sk-SEED_BYTES, SEED_BYTES );
+	memcpy(buf2, sk + SK_BYTES - SEED_BYTES, SEED_BYTES);
 	memcpy(buf2 + SEED_BYTES, ct, CT_BYTES);
-	KDF(buf2, SEED_BYTES, buf2, SEED_BYTES + CT_BYTES);                                 /* overwrite coins in kr with H(c)  */
+	KDF(buf2, SEED_BYTES, buf2, SEED_BYTES + CT_BYTES);                                 /* Derive the rejection key from z || ciphertext. */
 
-	cmov(buf, buf2, SEED_BYTES, fail);                  /* Overwrite pre-k with z on re-encryption failure */
-	fail = 0;
+	cmov(ss, buf2, SEED_BYTES, fail);                  /* Select the rejection key without branching on fail. */
   return 0;
 }

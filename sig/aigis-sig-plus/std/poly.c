@@ -53,8 +53,10 @@ void poly_subw(poly *c, const poly *a, const poly *w) {
 void poly_shiftl(poly *a, unsigned int k) {
   int i;
 
+  /* Callers use k = PARAM_D and bounded coefficients; multiply in a wide
+   * signed type because shifting a negative coefficient is undefined. */
   for(i = 0; i < PARAM_N; ++i)
-    a->coeffs[i] <<= k;
+    a->coeffs[i] = (int32_t)((int64_t)a->coeffs[i] * (INT64_C(1) << k));
 }
 
 void poly_ntt(poly *a) {

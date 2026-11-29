@@ -1,0 +1,3 @@
+# Preserve test fixture bytes, including their original line endings.
+test_vectors/** -text
+tests/regression/** -text

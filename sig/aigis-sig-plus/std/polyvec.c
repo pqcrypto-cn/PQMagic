@@ -96,6 +96,7 @@ void unpack_c(poly *c, const uint8_t seed[SEEDBYTES])
 
 		c->coeffs[i] = c->coeffs[b];
 		c->coeffs[b] = 1 - 2 * (signs & 1);
+		/* Preserve the submitted KAT mapping until sign-01-5 is addressed. */
 		signs = 0;
 	}
 }
@@ -211,7 +212,6 @@ int polyvecl_uniform_gamma1(polyvecl *v, unsigned char* seed, unsigned int nonce
 		polyz_unpack(v->vec + i, outbuf);
 		nonce++;
 	}
-  polyz_unpack(v->vec + i, outbuf);
   return 0;
 }
 void polyvecl_ntt(polyvecl *v) {

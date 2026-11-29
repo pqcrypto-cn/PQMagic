@@ -11,6 +11,7 @@
 #include "endian_compat.h"
 
 #include <string.h>
+#include <stdint.h>
 
 extern DRNG_ctx drng_algorithm;
 
@@ -55,8 +56,8 @@ int sig_keygen(
   // memory layout of the secret key: public seed || secret seed
   unsigned char *seed_sk = sk + input_size;
 
-  get_random_number(&drng_algorithm, seed_sk, csp);
-  get_random_number(&drng_algorithm, sk, input_size * 8);
+  if (get_random_number(&drng_algorithm, seed_sk, csp) != 0) return -1;
+  if (get_random_number(&drng_algorithm, sk, input_size * 8) != 0) return -1;
 
   const sig_paramset_t* params = sig_get_paramset(RESOLVED_ALPHA_160S);
 
@@ -75,7 +76,9 @@ int sig_sign(
     unsigned char *m, unsigned long long m_len_bytes,
     unsigned char *sn, unsigned long long *sn_len_bytes)
 {
-  if (!sk || !sn || !sn_len_bytes || (!m && m_len_bytes)) {
+  if (sn_len_bytes) *sn_len_bytes = 0;
+  if (!sk || !sn || !sn_len_bytes || (!m && m_len_bytes) ||
+      m_len_bytes > SIZE_MAX || m_len_bytes > UINT64_MAX / 8 - 4096) {
     return -1;
   }
 
@@ -86,7 +89,7 @@ int sig_sign(
   const unsigned int input_size = 20;
 
   unsigned char rho[160 / 8];
-  get_random_number(&drng_algorithm, rho, 160);
+  if (get_random_number(&drng_algorithm, rho, 160) != 0) return -1;
 
   // Unpack secret key: public seed || secret seed
   const unsigned char *owf_input = sk;
@@ -115,7 +118,8 @@ int sig_verify(
     unsigned char *sn, unsigned long long sn_len_bytes,
     unsigned char *m, unsigned long long m_len_bytes)
 {
-  if (!pk || !sn || (!m && m_len_bytes)) {
+  if (!pk || !sn || (!m && m_len_bytes) ||
+      m_len_bytes > SIZE_MAX || m_len_bytes > UINT64_MAX / 8 - 4096) {
     return -1;
   }
 

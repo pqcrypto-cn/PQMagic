@@ -1,4 +1,5 @@
 #include <intbig.h>
+#include <string.h>
 #include <pike_hash.h>
 #include <rng.h>
 #include <stdio.h>
@@ -458,6 +459,7 @@ int ibz_rand_interval_with_state(ibz_t *rand, const ibz_t *a, const ibz_t *b, pi
     size_t remaining_limb_bits = len_bits % sizeof_limb_bits;
     mp_limb_t mask = remaining_limb_bits == 0 ? (mp_limb_t)-1 : ((mp_limb_t)-1) >> (sizeof_limb_bits - remaining_limb_bits);
     mp_limb_t r[len_limbs];
+    memset(r, 0, sizeof(r));
     
     do {
         pike_xof_stream_squeeze(state, (unsigned char*)r, len_bytes);
@@ -493,8 +495,10 @@ ibz_rand_interval(ibz_t *rand, const ibz_t *a, const ibz_t *b)
     size_t sizeof_limb_bits = sizeof_limb * 8;
     size_t len_limbs = (len_bytes + sizeof_limb - 1) / sizeof_limb;
 
-    mp_limb_t mask = ((mp_limb_t)-1) >> (sizeof_limb_bits - (len_bits % sizeof_limb_bits));
+    size_t unused_bits = (sizeof_limb_bits - len_bits % sizeof_limb_bits) % sizeof_limb_bits;
+    mp_limb_t mask = ((mp_limb_t)-1) >> unused_bits;
     mp_limb_t r[len_limbs];
+    memset(r, 0, sizeof(r));
 
     do {
         randret = randombytes((unsigned char *)r, len_bytes);

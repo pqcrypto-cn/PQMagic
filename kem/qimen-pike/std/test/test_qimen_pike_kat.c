@@ -63,7 +63,7 @@ int main(void)
     unsigned char *expected = malloc(shared_secret_bytes);
     unsigned char *actual = malloc(shared_secret_bytes);
     unsigned long long actual_bytes = 0;
-    FILE *file = fopen(QIMEN_KAT_FILE, "r");
+    FILE *file = fopen(pqmagic_vector_file(QIMEN_KAT_FILE), "r");
     int result = 1;
 
     if (secret_key == NULL || ciphertext == NULL || expected == NULL || actual == NULL || file == NULL) {

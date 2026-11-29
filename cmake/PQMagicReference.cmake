@@ -32,13 +32,13 @@ function(pqmagic_add_reference_variant TARGET_NAME NAMESPACE_PREFIX)
     endif()
 endfunction()
 
-function(pqmagic_add_reference_executable TARGET_NAME NAMESPACE_PREFIX)
+function(pqmagic_add_reference_test_module TARGET_NAME NAMESPACE_PREFIX)
     set(options)
     set(oneValueArgs NAMESPACE_HEADER)
     set(multiValueArgs SOURCES INCLUDE_DIRECTORIES DEFINITIONS LIBRARIES)
     cmake_parse_arguments(REF "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
-    add_executable(${TARGET_NAME} ${REF_SOURCES})
+    pqmagic_add_test_module(${TARGET_NAME} ${REF_SOURCES})
     target_include_directories(${TARGET_NAME} PRIVATE ${REF_INCLUDE_DIRECTORIES})
     target_compile_definitions(${TARGET_NAME} PRIVATE
         ${REF_DEFINITIONS}

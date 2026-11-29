@@ -29,29 +29,20 @@ foreach(NEV_AKE_MODE IN LISTS NEV_AKE_MODES)
     )
 
     if(ENABLE_TEST)
-        add_executable(test_nev_ake_${NEV_AKE_MODE}
-            test/test_nev_ake.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
+        pqmagic_add_test_module(test_nev_ake_${NEV_AKE_MODE}
+            test/test_nev_ake.c kat_test/KEX_AlgorithmInstance.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
         target_include_directories(test_nev_ake_${NEV_AKE_MODE} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
         target_compile_definitions(test_nev_ake_${NEV_AKE_MODE} PRIVATE PARAMS=${NEV_AKE_PARAM} USE_SHA3
             PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
         target_compile_options(test_nev_ake_${NEV_AKE_MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
         set_target_properties(test_nev_ake_${NEV_AKE_MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-        add_test(NAME nev_ake_${NEV_AKE_MODE}_correctness COMMAND test_nev_ake_${NEV_AKE_MODE})
     endif()
 
-    if(ENABLE_BENCH)
-        add_executable(bench_nev_ake_${NEV_AKE_MODE}
-            test/test_speed.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
-        target_include_directories(bench_nev_ake_${NEV_AKE_MODE} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-        target_compile_definitions(bench_nev_ake_${NEV_AKE_MODE} PRIVATE PARAMS=${NEV_AKE_PARAM} USE_SHA3
-            PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
-        target_compile_options(bench_nev_ake_${NEV_AKE_MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
-        set_target_properties(bench_nev_ake_${NEV_AKE_MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-    endif()
+
 
     if(ENABLE_KAT)
         set(KAT_TARGET kat_nev_ake_${NEV_AKE_MODE})
-        add_executable(${KAT_TARGET}
+        pqmagic_add_test_module(${KAT_TARGET}
             poly.c ntt.c owpke.c owkem.c verify.c sample.c pack.c cca.c cpa.c ake.c
             symmetrics/hashkdf.c symmetrics/fips202.c symmetrics/auxfunc.c
             kat_test/rng.c kat_test/drng.c kat_test/KEX_AlgorithmInstance.c kat_test/KAT_KEX.c)

@@ -23,6 +23,7 @@
 int msig_keygen(unsigned char *pk, unsigned char *sk)
 {
   int i;
+  if (pk == NULL || sk == NULL) return -1;
   uint8_t buf[3 * SEEDBYTES + CRHBYTES]; // buf = r|rho|key|hash(pk)
   uint8_t *rnd, *rho, *key, *hashpk;
   unsigned char nonce = 0;
@@ -84,7 +85,12 @@ int msig_sign(unsigned char *sk,
   uint8_t s1_table[PARAM_L][PARAM_N * 3];
   s2Word s2_table[PARAM_K][PARAM_N * 3];
 
-  buf = (unsigned char *)malloc(SEEDBYTES + CRHBYTES + mlen);
+  if (smlen == NULL) return -1;
+  *smlen = 0;
+  if (sk == NULL || sm == NULL || (m == NULL && mlen != 0) ||
+      mlen > SIZE_MAX - SEEDBYTES - CRHBYTES ||
+      mlen > UINT64_MAX / 8 - CRHBYTES - 128) return -1;
+  buf = (unsigned char *)malloc(SEEDBYTES + CRHBYTES + (size_t)mlen);
   if (buf == NULL)
     return -1;
   key = buf;
@@ -92,14 +98,17 @@ int msig_sign(unsigned char *sk,
 
   unpack_sk(rho, key, hashpk, s1_table, s2_table, &t0, sk);
 
-  for (i = 0; i < mlen; i++)
-    buf[SEEDBYTES + CRHBYTES + i] = m[i];
+  if (mlen) memcpy(buf + SEEDBYTES + CRHBYTES, m, (size_t)mlen);
 
   KDF(hashpk, CRHBYTES, hashpk, CRHBYTES + mlen);
 
   expand_mat(mat, rho);
 
 rej:
+  if (nonce > UINT16_MAX - PARAM_L) {
+    free(buf);
+    return -1;
+  }
   polyvecl_uniform_gamma1(&y, key, nonce);
 
   nonce += PARAM_L;
@@ -156,19 +165,19 @@ int msig_verf(unsigned char *pk,
   polyveck t1, w1, h, tmp1, tmp2, tmp3;
   bool b;
 
-  if(smlen < SIG_MIN_SIZE_PACKED || smlen > SIG_MAX_SIZE_PACKED)
-    return 1;
+  if (pk == NULL || sm == NULL || (m == NULL && mlen != 0) ||
+      smlen > SIG_MAX_SIZE_PACKED || mlen > SIZE_MAX - CRHBYTES ||
+      mlen > UINT64_MAX / 8 - CRHBYTES - 128) return 1;
 
   unpack_pk(rho, &t1, pk);
-  unpack_sig(&z, &h, cseed, sm);
+  if (unpack_sig(&z, &h, cseed, sm, (size_t)smlen)) return 1;
   if (polyvecl_chknorm(&z, GAMMA1 - BETA1))
     return 1;
 
   buf = (unsigned char *)malloc(CRHBYTES + mlen);
   if (buf == NULL)
     return 1;
-  for (i = 0; i < mlen; i++)
-    buf[CRHBYTES + i] = m[i];
+  if (mlen) memcpy(buf + CRHBYTES, m, (size_t)mlen);
 
   KDF(buf, CRHBYTES, pk, SIG_PUBLICKEYBYTES);
   KDF(buf, CRHBYTES, buf, CRHBYTES + mlen);
@@ -188,6 +197,7 @@ int msig_verf(unsigned char *pk,
   polyveck_g_reduce(&tmp1);
   polyveck_use_hint(&w1, &tmp1, &h);
   challenge(tcseed, buf, &w1);
+  free(buf);
 
   for (i = 0; i < SEEDBYTES; ++i)
     if (cseed[i] != tcseed[i])
@@ -200,6 +210,5 @@ int msig_verf(unsigned char *pk,
   if (polyveck_chknorm(&tmp2, GAMMA3))
     return 1;
 
-  free(buf);
   return 0;
 }

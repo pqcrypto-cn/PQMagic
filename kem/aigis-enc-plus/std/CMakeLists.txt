@@ -22,29 +22,29 @@ foreach(MODE 1 2 3)
     )
 
     if(ENABLE_TEST)
-        add_executable(test_aigis_enc_plus_${MODE}
-            test/test_aigis_enc_plus.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
+        pqmagic_add_test_module(test_aigis_enc_plus_${MODE}
+            test/test_aigis_enc_plus.c kat_test/KEM_AlgorithmInstance.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
         target_include_directories(test_aigis_enc_plus_${MODE} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
         target_compile_definitions(test_aigis_enc_plus_${MODE} PRIVATE PARAMS=${MODE} USE_SHA3
             PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
         target_compile_options(test_aigis_enc_plus_${MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
         set_target_properties(test_aigis_enc_plus_${MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-        add_test(NAME aigis_enc_plus_${MODE}_correctness COMMAND test_aigis_enc_plus_${MODE})
+        set(ICCS_SOURCES ${AIGIS_ENC_PLUS_SOURCES})
+        list(REMOVE_ITEM ICCS_SOURCES randombytes.c)
+        pqmagic_add_reference_test_module(test_aigis_enc_plus_iccs_${MODE}
+            pqmagic_test_aigis_enc_plus_iccs_${MODE}_
+            NAMESPACE_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h
+            SOURCES ${ICCS_SOURCES} kat_test/KEM_AlgorithmInstance.c kat_test/auxfunc.c kat_test/drng.c kat_test/rng.c test/test_aigis_enc_plus.c
+            INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/kat_test
+            DEFINITIONS PARAMS=${MODE} USE_NICCS_API)
+
     endif()
 
-    if(ENABLE_BENCH)
-        add_executable(bench_aigis_enc_plus_${MODE}
-            test/test_speed.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
-        target_include_directories(bench_aigis_enc_plus_${MODE} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-        target_compile_definitions(bench_aigis_enc_plus_${MODE} PRIVATE PARAMS=${MODE} USE_SHA3
-            PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
-        target_compile_options(bench_aigis_enc_plus_${MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
-        set_target_properties(bench_aigis_enc_plus_${MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-    endif()
+
 
     if(ENABLE_KAT)
         set(KAT_TARGET kat_aigis_enc_plus_${MODE})
-        add_executable(${KAT_TARGET}
+        pqmagic_add_test_module(${KAT_TARGET}
             cbd.c fips202.c poly.c reduce.c precomp.c ntt.c polyvec.c owcpa.c kem.c
             verify.c hashkdf.c gen_a.c pack.c
             kat_test/auxfunc.c kat_test/drng.c kat_test/rng.c

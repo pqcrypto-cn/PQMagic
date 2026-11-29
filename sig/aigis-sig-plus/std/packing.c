@@ -1,3 +1,4 @@
+#include <string.h>
 #include "params.h"
 #include "poly.h"
 #include "polyvec.h"
@@ -300,40 +301,36 @@ static int pack_h(uint8_t *sm, const polyveck *h)
 	return len;
 }
 
-uint8_t unpack_h(polyveck *h, uint8_t *sm)
+static int unpack_h(polyveck *h, const uint8_t *sm, size_t length)
 {
-	int i,j,k, r;
-	int pos[OMEGA];
-	int t[PARAM_K * PARAM_N / SEC];
-	int start;
-	int shift = 0;
-	k = 0;
-	int max = sm[0];
+    const unsigned int groups = PARAM_K * PARAM_N / SEC;
+    unsigned int max = sm[0];
+    int counts[PARAM_K * PARAM_N / SEC] = {0};
+    int positions[OMEGA];
+    unsigned int total = 0, offset = 0;
+    uint8_t canonical[POLVECKH_MAX_SIZE_PACKED] = {0};
 
-	for (int i = 0; i < PARAM_K; i++)
-		for (int j = 0; j < PARAM_N; j++)
-			h->vec[i].coeffs[j] = 0;
-
-	sm += 1;
-	unpack4bits(t, sm, max);
-	sm += unpack4bits(t, sm, max);
-
-	k = 0;
-	for (i = 0; i < max; i++)
-		k += t[i];
-
-	unpack6bits(pos, sm, k);
-
-	r = 0;
-	for (k = 0; k < max; k++)
-	{
-		i = k / (PARAM_N / SEC);
-		j = k % (PARAM_N / SEC);
-		for (start = 0; start < t[k]; start++)
-			h->vec[i].coeffs[SEC * j + pos[r++]] = 1;
-	}
-
-	return 0;
+    if (max > groups || 1 + (max + 1) / 2 > length) return 1;
+    unpack4bits(counts, (uint8_t *)sm + 1, (int)max);
+    for (unsigned int group = 0; group < max; ++group) {
+        total += (unsigned int)counts[group];
+        if (total > OMEGA) return 1;
+    }
+    size_t count_bytes = (max + 1) / 2;
+    if (1 + count_bytes + (total * 6 + 7) / 8 != length ||
+        length > sizeof(canonical)) return 1;
+    unpack6bits(positions, (uint8_t *)sm + 1 + count_bytes, (int)total);
+    memset(h, 0, sizeof(*h));
+    for (unsigned int group = 0; group < max; ++group) {
+        for (int j = 0; j < counts[group]; ++j, ++offset) {
+            if (j && positions[offset] <= positions[offset - 1]) return 1;
+            h->vec[group / (PARAM_N / SEC)].coeffs[
+                SEC * (group % (PARAM_N / SEC)) + positions[offset]] = 1;
+        }
+    }
+    /* Reject redundant groups, spare bits and duplicate/unsorted positions. */
+    if ((size_t)pack_h(canonical, h) != length) return 1;
+    return memcmp(canonical, sm, length) != 0;
 }
 
 /*************************************************
@@ -342,8 +339,9 @@ uint8_t unpack_h(polyveck *h, uint8_t *sm)
 **************************************************/
 int pack_sig(uint8_t *sm, const polyvecl *z, const uint8_t *cseed, const polyveck *h)
 {
-	int32_t i, j, k, pos;
+	int32_t i;
 	int sig_len;
+	memset(sm, 0, SIG_MAX_SIZE_PACKED);
 	
 	for (i = 0; i < PARAM_L; ++i)
 		polyz_pack(sm + i * POLZ_SIZE_PACKED, z->vec + i);
@@ -361,10 +359,12 @@ int pack_sig(uint8_t *sm, const polyvecl *z, const uint8_t *cseed, const polyvec
 	return sig_len;
 }
 uint8_t unpack_sig(polyvecl *z, polyveck *h, uint8_t *cseed,
-	const uint8_t *sm)
+	const uint8_t *sm, size_t length)
 {
-	int32_t i, j, k, pos;
+	int32_t i;
 	uint8_t b;
+	const size_t prefix = PARAM_L * POLZ_SIZE_PACKED + SEEDBYTES;
+	if (length <= prefix || length > SIG_MAX_SIZE_PACKED) return 1;
 
 	for (i = 0; i < PARAM_L; ++i)
 		polyz_unpack(z->vec + i, sm + i * POLZ_SIZE_PACKED);
@@ -376,7 +376,7 @@ uint8_t unpack_sig(polyvecl *z, polyveck *h, uint8_t *cseed,
 	sm += SEEDBYTES;
 
 	/* Decode h */
-	b = unpack_h(h, sm);
+	b = unpack_h(h, sm, length - prefix);
 
 	return b;
 }

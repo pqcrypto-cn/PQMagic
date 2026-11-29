@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 
 #include "SIG_AlgorithmInstance.h"
 
@@ -27,7 +28,16 @@ int main(void)
         goto cleanup;
     }
 
-    puts("reference signature correctness test passed");
+    if (sig_verify(public_key, public_key_length, signature, signature_length - 1,
+                   message, sizeof(message)) == 0 ||
+        sig_verify(public_key, public_key_length, signature, signature_length,
+                   message, UINT64_MAX) == 0 ||
+        sig_sign(secret_key, secret_key_length, message, UINT64_MAX,
+                 signature, &signature_length) == 0 || signature_length != 0) {
+        fputs("reference signature accepted an invalid length\n", stderr);
+        goto cleanup;
+    }
+    puts("reference signature correctness and length checks passed");
     status = 0;
 
 cleanup:

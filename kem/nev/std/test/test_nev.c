@@ -3,6 +3,7 @@
 
 #include "api.h"
 #include "cca.h"
+#include "kat_test/KEM_AlgorithmInstance.h"
 
 int main(void)
 {
@@ -23,6 +24,14 @@ int main(void)
         return 1;
     }
 
-    puts("NEV correctness test passed");
+    unsigned long long length = 1, ct_length = 1;
+    if (kem_dec(secret_key, KEM_SECRETKEYBYTES, ciphertext, KEM_CIPHERTEXTBYTES - 1,
+                decapsulated, &length) == 0 || length != 0 ||
+        kem_enc(public_key, KEM_PUBLICKEYBYTES - 1, encapsulated, &length,
+                ciphertext, &ct_length) == 0 || length != 0 || ct_length != 0) {
+        fputs("NEV accepted a truncated input\n", stderr);
+        return 1;
+    }
+    puts("NEV correctness and length checks passed");
     return 0;
 }

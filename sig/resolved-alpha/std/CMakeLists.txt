@@ -25,7 +25,7 @@ foreach(MODE IN LISTS RESOLVED_ALPHA_MODES)
     )
 
     if(ENABLE_TEST)
-        add_executable(test_resolved_alpha_${MODE}
+        pqmagic_add_test_module(test_resolved_alpha_${MODE}
             ${CMAKE_SOURCE_DIR}/sig/reference_test/test_signature.c
             $<TARGET_OBJECTS:${TARGET_NAME}_objects> $<TARGET_OBJECTS:randombytes>)
         target_include_directories(test_resolved_alpha_${MODE} PRIVATE ${MODE_DIR})
@@ -33,25 +33,15 @@ foreach(MODE IN LISTS RESOLVED_ALPHA_MODES)
             XOF_PSEUDO PQMAGIC_USE_SYSTEM_RANDOM PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
         target_compile_options(test_resolved_alpha_${MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
         set_target_properties(test_resolved_alpha_${MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-        add_test(NAME resolved_alpha_${MODE}_correctness COMMAND test_resolved_alpha_${MODE})
     endif()
 
-    if(ENABLE_BENCH)
-        add_executable(bench_resolved_alpha_${MODE}
-            ${CMAKE_SOURCE_DIR}/sig/reference_test/test_speed.c
-            $<TARGET_OBJECTS:${TARGET_NAME}_objects> $<TARGET_OBJECTS:randombytes>)
-        target_include_directories(bench_resolved_alpha_${MODE} PRIVATE ${MODE_DIR})
-        target_compile_definitions(bench_resolved_alpha_${MODE} PRIVATE
-            XOF_PSEUDO PQMAGIC_USE_SYSTEM_RANDOM PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
-        target_compile_options(bench_resolved_alpha_${MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
-        set_target_properties(bench_resolved_alpha_${MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-    endif()
+
 
     if(ENABLE_KAT)
         set(KAT_SOURCES ${MODE_SOURCES})
         list(REMOVE_ITEM KAT_SOURCES ${MODE_DIR}/SIG_AlgorithmInstance.c)
         list(APPEND KAT_SOURCES ${MODE_DIR}/drng.c ${MODE_DIR}/SIG_AlgorithmInstance.c ${MODE_DIR}/KAT_SIG.c)
-        add_executable(kat_resolved_alpha_${MODE} ${KAT_SOURCES})
+        pqmagic_add_test_module(kat_resolved_alpha_${MODE} ${KAT_SOURCES})
         target_include_directories(kat_resolved_alpha_${MODE} PRIVATE ${MODE_DIR})
         target_compile_definitions(kat_resolved_alpha_${MODE} PRIVATE
             XOF_PSEUDO PQMAGIC_NAMESPACE_PREFIX=pqmagic_kat_resolved_alpha_${MODE}_)

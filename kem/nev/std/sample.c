@@ -1,4 +1,5 @@
 #include "sample.h"
+#include "../../../utils/ternary_sampler.h"
 
 #include <string.h>
 
@@ -84,25 +85,9 @@ void cbd7(int16_t r[PARAM_N], const uint8_t* buf)
 		r[i] = r[i] + t[i];
 }
 
-int ternary3(int16_t *r, const uint8_t *buf, int n, int buf_len) {
-	int pos = 0;
-	int8_t coeffs[5];
-	uint8_t x;
-	for (int i = 0; pos < n && i < buf_len; i++) {
-		x = buf[i];
-		if (x < 243) {
-			uint32_t y = x, q;
-			q = (y * 0xAAABu) >> 17; coeffs[0] = 1 - (y - 3*q); y = q;
-			q = (y * 0xAAABu) >> 17; coeffs[1] = 1 - (y - 3*q); y = q;
-			q = (y * 0xAAABu) >> 17; coeffs[2] = 1 - (y - 3*q); y = q;
-			q = (y * 0xAAABu) >> 17; coeffs[3] = 1 - (y - 3*q); y = q;
-			coeffs[4] = 1 - y;
-			for (int j = 0; j < 5 && pos < n; ++j) {
-				r[pos++] = coeffs[j];
-			}
-		}
-	}
-	return pos;
+int ternary3(int16_t *r, const uint8_t *buf, int n, int buf_len)
+{
+    return pqmagic_sample_ternary(r, buf, n, buf_len);
 }
 
 void poly_binomial_dist1(poly *r, const uint8_t *seed, uint8_t nonce)
@@ -198,7 +183,10 @@ void poly_bias8_ternary(poly *r, const uint8_t *seed, uint8_t nonce)
 void poly_bias3_ternary(poly *r, const uint8_t *seed, uint8_t nonce)
 {
 	const int min_bytes = (PARAM_N + 4) / 5;
-	const int nblocks = (min_bytes + KDF_RATE - 1) / KDF_RATE + 1;
+	/* A fixed surplus hides the rejection pattern. Under uniform XOF bytes,
+	 * needing another block has probability below 2^-512 for every parameter
+	 * set. Keep the fallback to preserve the submitted mapping even then. */
+	const int nblocks = (2 * min_bytes + 256 + KDF_RATE - 1) / KDF_RATE;
 	uint8_t buf[nblocks * KDF_RATE];
 	uint8_t block[KDF_RATE];
 	uint8_t extseed[SEED_BYTES + 1];

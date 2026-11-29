@@ -1,4 +1,4 @@
-﻿/*
+/*
 The software is provided by the Institute of Commercial Cryptography Standards
 (ICCS), and is used for algorithm submissions in the Next-generation Commercial
 Cryptographic Algorithms Program (NGCC).
@@ -62,6 +62,7 @@ int kex_init_a(
 	unsigned char *ska, unsigned long long *ska_len_bytes,
 	unsigned char *sta, unsigned long long *sta_len_bytes)
 {
+	if (!pka || !ska || !sta || !pka_len_bytes || !ska_len_bytes || !sta_len_bytes) return -1;
 	*pka_len_bytes = AKE_PK_BYTES;
 	*ska_len_bytes = AKE_SK_BYTES;
 	*sta_len_bytes = AKE_ST_BYTES;
@@ -74,6 +75,7 @@ int kex_init_b(
 	unsigned char *skb, unsigned long long *skb_len_bytes,
 	unsigned char *stb, unsigned long long *stb_len_bytes)
 {
+	if (!pkb || !skb || !stb || !pkb_len_bytes || !skb_len_bytes || !stb_len_bytes) return -1;
 	*pkb_len_bytes = AKE_PK_BYTES;
 	*skb_len_bytes = AKE_SK_BYTES;
 	*stb_len_bytes = AKE_KEY_BYTES;
@@ -87,8 +89,11 @@ int kex_generate_pass1_msg_a(
 	unsigned char *sta, unsigned long long *sta_len_bytes,
 	unsigned char *m1, unsigned long long *m1_len_bytes)
 {
-	(void)ska_len_bytes;
-	(void)pkb_len_bytes;
+	if (!sta_len_bytes || !m1_len_bytes) return -1;
+	*sta_len_bytes = 0;
+	*m1_len_bytes = 0;
+	if (!ska || !pkb || !sta || !m1 || ska_len_bytes != AKE_SK_BYTES ||
+	    pkb_len_bytes != AKE_PK_BYTES) return -1;
 	ake_init(m1, sta, ska, pkb);
 	*sta_len_bytes = AKE_ST_BYTES;
 	*m1_len_bytes = AKE_M1_BYTES;
@@ -105,9 +110,11 @@ int kex_generate_pass2_msg_b(
 	unsigned char idi[SEED_BYTES] = {0};
 	unsigned char idj[SEED_BYTES] = {0};
 
-	(void)skb_len_bytes;
-	(void)pka_len_bytes;
-	(void)m1_len_bytes;
+	if (!stb_len_bytes || !m2_len_bytes) return -1;
+	*stb_len_bytes = 0;
+	*m2_len_bytes = 0;
+	if (!skb || !pka || !m1 || !stb || !m2 || skb_len_bytes != AKE_SK_BYTES ||
+	    pka_len_bytes != AKE_PK_BYTES || m1_len_bytes != AKE_M1_BYTES) return -1;
 	ake_der_response(m2, stb, idi, idj, skb, pka, m1);
 	*stb_len_bytes = AKE_KEY_BYTES;
 	*m2_len_bytes = AKE_M2_BYTES;
@@ -130,7 +137,7 @@ int kex_generate_pass3_msg_a(
 	(void)sta;
 	(void)sta_len_bytes;
 	(void)m3;
-	*m3_len_bytes = 0;
+	if (m3_len_bytes) *m3_len_bytes = 0;
 	return -1;
 }
 
@@ -165,10 +172,11 @@ int kex_derive_ss_a(
 	unsigned char idi[SEED_BYTES] = {0};
 	unsigned char idj[SEED_BYTES] = {0};
 
-	(void)ska_len_bytes;
-	(void)pkb_len_bytes;
-	(void)mb_len_bytes;
-	(void)sta_len_bytes;
+	if (!ssa_len_bytes) return -1;
+	*ssa_len_bytes = 0;
+	if (!ska || !pkb || !mb || !sta || !ssa || ska_len_bytes != AKE_SK_BYTES ||
+	    pkb_len_bytes != AKE_PK_BYTES || mb_len_bytes != AKE_M2_BYTES ||
+	    sta_len_bytes != AKE_ST_BYTES) return -1;
 	ake_der_init(ssa, idi, idj, ska, pkb, sta, mb);
 	*ssa_len_bytes = AKE_KEY_BYTES;
 	return 0;
@@ -181,13 +189,11 @@ int kex_derive_ss_b(
 	unsigned char *stb, unsigned long long stb_len_bytes,
 	unsigned char *ssb, unsigned long long *ssb_len_bytes)
 {
-	(void)skb;
-	(void)skb_len_bytes;
-	(void)pka;
-	(void)pka_len_bytes;
-	(void)ma;
-	(void)ma_len_bytes;
-	(void)stb_len_bytes;
+	if (!ssb_len_bytes) return -1;
+	*ssb_len_bytes = 0;
+	if (!skb || !pka || !ma || !stb || !ssb || skb_len_bytes != AKE_SK_BYTES ||
+	    pka_len_bytes != AKE_PK_BYTES || ma_len_bytes != AKE_M1_BYTES ||
+	    stb_len_bytes != AKE_KEY_BYTES) return -1;
 	memcpy(ssb, stb, AKE_KEY_BYTES);
 	*ssb_len_bytes = AKE_KEY_BYTES;
 	return 0;

@@ -2,6 +2,15 @@
 #include <string.h>
 
 #include "api.h"
+#include "kat_test/KEM_AlgorithmInstance.h"
+
+#ifdef USE_NICCS_API
+DRNG_ctx drng_algorithm;
+#endif
+
+#define CHECK(condition) do { if (!(condition)) { \
+    fprintf(stderr, "Aigis-Enc+ regression failed at line %d\n", __LINE__); return 1; \
+} } while (0)
 
 int main(void)
 {
@@ -10,6 +19,11 @@ int main(void)
     unsigned char ciphertext[KEM_CIPHERTEXTBYTES];
     unsigned char encapsulated[KEM_BYTES];
     unsigned char decapsulated[KEM_BYTES];
+    unsigned char coins[SEED_BYTES] = {0};
+    unsigned char expected[KEM_BYTES], transcript[SEED_BYTES + CT_BYTES];
+#ifdef USE_NICCS_API
+    CHECK(init_random_number(&drng_algorithm, coins, sizeof(coins)) == 0);
+#endif
 
     if (mkem_keygen(public_key, secret_key) != 0 ||
         mkem_enc(public_key, encapsulated, ciphertext) != 0 ||
@@ -22,6 +36,26 @@ int main(void)
         return 1;
     }
 
-    puts("Aigis-Enc+ correctness test passed");
+    CHECK(mdkem_enc(public_key, coins, encapsulated, ciphertext) == 0);
+    CHECK(mkem_dec(secret_key, ciphertext, decapsulated) == 0);
+    CHECK(memcmp(encapsulated, decapsulated, KEM_BYTES) == 0);
+    for (size_t i = 0; i < CT_BYTES; i += CT_BYTES / 16) {
+        ciphertext[i] ^= 1;
+        memcpy(transcript, secret_key + SK_BYTES - SEED_BYTES, SEED_BYTES);
+        memcpy(transcript + SEED_BYTES, ciphertext, CT_BYTES);
+        KDF(expected, sizeof(expected), transcript, sizeof(transcript));
+        CHECK(mkem_dec(secret_key, ciphertext, decapsulated) == 0);
+        CHECK(memcmp(decapsulated, expected, KEM_BYTES) == 0);
+        CHECK(memcmp(decapsulated, encapsulated, KEM_BYTES) != 0);
+        ciphertext[i] ^= 1;
+    }
+    unsigned long long length = 123, ct_length = 123;
+    CHECK(kem_dec(secret_key, SK_BYTES, ciphertext, CT_BYTES - 1,
+                  decapsulated, &length) != 0 && length == 0);
+    CHECK(kem_dec(secret_key, SK_BYTES - 1, ciphertext, CT_BYTES,
+                  decapsulated, &length) != 0 && length == 0);
+    CHECK(kem_enc(public_key, PK_BYTES - 1, encapsulated, &length,
+                  ciphertext, &ct_length) != 0 && length == 0 && ct_length == 0);
+    puts("Aigis-Enc+ correctness and rejection-key checks passed");
     return 0;
 }

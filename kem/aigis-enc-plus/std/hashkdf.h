@@ -1,3 +1,4 @@
+#include <stddef.h>
 #ifndef hashkdf_h
 #define hashkdf_h
 #include "fips202.h"
@@ -33,27 +34,27 @@ typedef uint64_t kdfstate[25];
 #define KDF512RATE 32
 #define kdfstate DRNG_ctx
 
-void kdf_init(kdfstate* state, const uint8_t* input, int inlen);
+void kdf_init(kdfstate* state, const uint8_t* input, size_t inlen);
 void kdf_squeezeblocks(uint8_t* output, int nblocks, kdfstate* state);
 #endif
 
 
 
-void kdf128(uint8_t *out, int outlen, uint8_t *in, int inlen);
-void kdf256(uint8_t *out, int outlen, uint8_t *in, int inlen);
-void kdf512(uint8_t* out, int outlen, uint8_t* in, int inlen);
-void hash128(uint8_t* out, uint8_t* in, int inlen);
-void hash256(uint8_t *out, uint8_t *in, int inlen);
-void hash512(uint8_t *out, uint8_t *in, int inlen);
-void hash1024(uint8_t* out, uint8_t* in, int inlen);
+void kdf128(uint8_t *out, size_t outlen, uint8_t *in, size_t inlen);
+void kdf256(uint8_t *out, size_t outlen, uint8_t *in, size_t inlen);
+void kdf512(uint8_t* out, size_t outlen, uint8_t* in, size_t inlen);
+void hash128(uint8_t* out, uint8_t* in, size_t inlen);
+void hash256(uint8_t *out, uint8_t *in, size_t inlen);
+void hash512(uint8_t *out, uint8_t *in, size_t inlen);
+void hash1024(uint8_t* out, uint8_t* in, size_t inlen);
 
-void kdf128_absorb(kdfstate* state, const uint8_t* input, int inputByteLen);
+void kdf128_absorb(kdfstate* state, const uint8_t* input, size_t inputByteLen);
 void kdf128_squeezeblocks(uint8_t* output, int nblocks, kdfstate* state);
 
-void kdf256_absorb(kdfstate * state, const uint8_t *input, int inputByteLen);
+void kdf256_absorb(kdfstate * state, const uint8_t *input, size_t inputByteLen);
 void kdf256_squeezeblocks(uint8_t *output, int nblocks, kdfstate * state);
 
-void kdf512_absorb(kdfstate* state, const uint8_t* input, int inputByteLen);
+void kdf512_absorb(kdfstate* state, const uint8_t* input, size_t inputByteLen);
 void kdf512_squeezeblocks(uint8_t* output, int nblocks, kdfstate* state);
 
 #endif

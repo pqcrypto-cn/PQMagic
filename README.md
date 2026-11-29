@@ -8,6 +8,36 @@
 
 This project was jointly developed and maintained by Professor Yu Yu's team ([Shanghai Jiao Tong University](https://crypto.sjtu.edu.cn/lab/), [Shanghai Qi Zhi Institute]((https://sqz.ac.cn/password-48))) and Researcher Li Juanru's team ([East China Normal University](https://faculty.ecnu.edu.cn/_s54/ljr2/main.psp)). It aims to provide secure and **high-performance** PQC algorithms, offers solutions for post-quantum cryptography migration in various scenarios.
 
+## 构建与运行 / Build and run
+
+```sh
+cmake -S . -B build-cli -DUSE_SHAKE=ON
+cmake --build build-cli -j
+./build-cli/pqmagic_test
+./build-cli/pqmagic_bench --alg ml-kem
+```
+
+可执行程序仅 `pqmagic_test`、`pqmagic_bench`；测试默认包含 KAT。使用 `--alg` 选择算法、`--param` 选择参数集。两个程序的 `--list` 都会列出已编入的算法及其完整参数名称，长列表自动换行。
+
+```sh
+./build-cli/pqmagic_test --list
+./build-cli/pqmagic_test --alg ml-kem --list
+./build-cli/pqmagic_test --alg ml-kem --param 768
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --iterations 100
+```
+
+默认构建的 `--list` 输出节选：
+
+```text
+ALGORITHM         PARAMETERS
+ml-dsa            44, 65, 87
+ml-kem            512, 768, 1024
+```
+
+依赖与更多用法见 [中文文档](README_CN.md#使用cmake) / [English](README_EN.md#use-cmake)。
+
+KAT 按算法放在 `test_vectors/`，例如 `ml-kem/sm3-768.txt`、`ml-kem/fips202-768.txt`。NGCC 原提交统一放在 `test_vectors/ngcc/`。文件名与来源见 [KAT 说明](test_vectors/README.md)。
+
 ## 性能（Performance）
 
 PQMagic 性能领先于当前最优开源实现 liboqs，**提高2倍**左右。

@@ -431,9 +431,9 @@ static inline void mont_square4(int16_t* r, const int16_t* a)//multiplication fo
 
 		t[4] = montgomery_reduce(t[0] * t[0]);
 		t[6] = montgomery_reduce(t[1] * t[1]);
-		t[0] = t[0] << 1;
+		t[0] *= 2;
 		t[5] = montgomery_reduce(t[0] * t[1]);
-		t[1] = t[1] << 1;
+		t[1] *= 2;
 
 		t[9] = montgomery_reduce(t[0] * t[2]);
 		t[7] = montgomery_reduce((t[0] + t[1]) * (t[2] + t[3]));

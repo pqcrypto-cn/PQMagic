@@ -127,7 +127,7 @@ function(pqmagic_add_qimen_pike_variant LEVEL FP_SOURCE)
     )
 
     if(ENABLE_TEST)
-        add_executable(test_qimen_pike_ngcc_${LEVEL}
+        pqmagic_add_test_module(test_qimen_pike_ngcc_${LEVEL}
             test/test_qimen_pike.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
         target_include_directories(test_qimen_pike_ngcc_${LEVEL} PRIVATE ${INCLUDE_DIRECTORIES})
         target_compile_definitions(test_qimen_pike_ngcc_${LEVEL} PRIVATE
@@ -135,32 +135,21 @@ function(pqmagic_add_qimen_pike_variant LEVEL FP_SOURCE)
         target_compile_options(test_qimen_pike_ngcc_${LEVEL} PRIVATE -include ${QIMEN_NAMESPACE_HEADER})
         target_link_libraries(test_qimen_pike_ngcc_${LEVEL} PRIVATE ${QIMEN_GMP_LIBRARY})
         set_target_properties(test_qimen_pike_ngcc_${LEVEL} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-        add_test(NAME qimen_pike_ngcc_${LEVEL}_correctness COMMAND test_qimen_pike_ngcc_${LEVEL})
     endif()
 
-    if(ENABLE_BENCH)
-        add_executable(bench_qimen_pike_ngcc_${LEVEL}
-            test/bench_qimen_pike.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
-        target_include_directories(bench_qimen_pike_ngcc_${LEVEL} PRIVATE ${INCLUDE_DIRECTORIES})
-        target_compile_definitions(bench_qimen_pike_ngcc_${LEVEL} PRIVATE
-            ${DEFINITIONS} PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
-        target_compile_options(bench_qimen_pike_ngcc_${LEVEL} PRIVATE -include ${QIMEN_NAMESPACE_HEADER})
-        target_link_libraries(bench_qimen_pike_ngcc_${LEVEL} PRIVATE ${QIMEN_GMP_LIBRARY})
-        set_target_properties(bench_qimen_pike_ngcc_${LEVEL} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-    endif()
+
 
     if(ENABLE_KAT)
-        add_executable(kat_qimen_pike_ngcc_${LEVEL}
+        pqmagic_add_test_module(kat_qimen_pike_ngcc_${LEVEL}
             test/test_qimen_pike_kat.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
         target_include_directories(kat_qimen_pike_ngcc_${LEVEL} PRIVATE ${INCLUDE_DIRECTORIES})
         target_compile_definitions(kat_qimen_pike_ngcc_${LEVEL} PRIVATE
             ${DEFINITIONS}
             PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX}
-            QIMEN_KAT_FILE="${CMAKE_CURRENT_SOURCE_DIR}/test-vectors/KAT_KEM_NGCC-${LEVEL}.txt")
+            QIMEN_KAT_FILE="ngcc/qimen-pike/KAT_KEM_NGCC-${LEVEL}.txt")
         target_compile_options(kat_qimen_pike_ngcc_${LEVEL} PRIVATE -include ${QIMEN_NAMESPACE_HEADER})
         target_link_libraries(kat_qimen_pike_ngcc_${LEVEL} PRIVATE ${QIMEN_GMP_LIBRARY})
         set_target_properties(kat_qimen_pike_ngcc_${LEVEL} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-        add_test(NAME qimen_pike_ngcc_${LEVEL}_kat COMMAND kat_qimen_pike_ngcc_${LEVEL})
     endif()
 
     set(SUPPORT_ALG_OBJECT_TARGET ${SUPPORT_ALG_OBJECT_TARGET} PARENT_SCOPE)
