@@ -1,4 +1,4 @@
-/* Streaming adapter for ReSolveD's ICCS evaluation backend.
+/* Streaming SM3-counter XOF for the ICCS evaluation backends.
  * Each output block is SM3(message || counter_be32), counter starting at one.
  * Context copies and incremental squeeze need no heap allocation.
  */

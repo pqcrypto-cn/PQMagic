@@ -90,12 +90,15 @@ void hash1024(uint8_t* out, uint8_t* in, size_t inlen)
 
 #ifdef USE_NICCS_API
 void kdf_init(kdfstate* state, const uint8_t* input, size_t inlen) {
-	init_random_number(state, input, inlen);
+	/* PQMagic ICCS KDF: SM3(input || counter_be32), counter starts at 1. */
+	hash_init(state, 256);
+	hash_update(state, input, inlen);
 }
 
 void kdf_squeezeblocks(uint8_t* output, int nblocks, kdfstate* state)
 {
-	get_random_number(state, output, nblocks * 256);
+	if (nblocks < 0 || (size_t)nblocks > SIZE_MAX / 32) abort();
+	hash_squeeze(state, output, (size_t)nblocks * 32);
 }
 #endif
 

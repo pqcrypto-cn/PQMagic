@@ -5,6 +5,7 @@
 #include "kat_test/KEM_AlgorithmInstance.h"
 
 #ifdef USE_NICCS_API
+#include "kat_test/auxfunc.h"
 DRNG_ctx drng_algorithm;
 #endif
 
@@ -23,6 +24,19 @@ int main(void)
     unsigned char expected[KEM_BYTES], transcript[SEED_BYTES + CT_BYTES];
 #ifdef USE_NICCS_API
     CHECK(init_random_number(&drng_algorithm, coins, sizeof(coins)) == 0);
+    /* PQMagic ICCS expansion uses the SM3-counter XOF, independent
+     * of how its output is split across squeeze calls. */
+    kdfstate state;
+    unsigned char whole[96], split[96], xof[96];
+    CHECK(pseudoXOF(sizeof(xof) * 8, coins, sizeof(coins) * 8, xof) == 0);
+    kdf_init(&state, coins, sizeof(coins));
+    kdf_squeezeblocks(whole, 3, &state);
+    kdf_init(&state, coins, sizeof(coins));
+    kdf_squeezeblocks(split, 1, &state);
+    kdf_squeezeblocks(split + 32, 0, &state);
+    kdf_squeezeblocks(split + 32, 2, &state);
+    CHECK(memcmp(whole, xof, sizeof(xof)) == 0);
+    CHECK(memcmp(split, xof, sizeof(xof)) == 0);
 #endif
 
     if (mkem_keygen(public_key, secret_key) != 0 ||

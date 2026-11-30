@@ -32,7 +32,8 @@ typedef uint64_t kdfstate[25];
 #define KDF128RATE 32
 #define KDF256RATE 32
 #define KDF512RATE 32
-#define kdfstate DRNG_ctx
+#include "../../../hash/iccs/xof_impl.h"
+typedef hash_context kdfstate;
 
 void kdf_init(kdfstate* state, const uint8_t* input, size_t inlen);
 void kdf_squeezeblocks(uint8_t* output, int nblocks, kdfstate* state);
