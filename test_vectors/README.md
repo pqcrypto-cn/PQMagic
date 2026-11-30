@@ -14,7 +14,7 @@ ml-kem/
 | `<算法>/fips202-<参数>.txt` | SHA3 / SHAKE 版本 |
 | `slh-dsa/{keygen,siggen,sigver}.txt.gz` | SLH-DSA 密钥生成、签名、验签；每个文件包含 SHA2 / SHAKE simple 全部 12 个参数 |
 | `sphincs-a/<参数>.rsp.gz` | 如 `shake-128f-simple.rsp.gz`，覆盖 SHA2 / SHAKE simple 全部 12 个参数 |
-| `ngcc/<算法>/` | NGCC 原提交，保留原文件名，文件名中的参数对应 `--list` |
+| `ngcc/<算法>/` | NGCC 算法的当前 KAT，保留原文件名；修订项见下文，参数对应 `--list` |
 
 前两行适用于 `ml-kem`、`kyber`、`aigis-enc`、`ml-dsa`、`dilithium`、`aigis-sig`。程序按构建选项自动读取 SM3 或 FIPS202 文件。NGCC 包含 `aigis-enc-plus`、`aigis-sig-plus`、`nev`、`nev-ake`、`resolved-alpha`、`qimen-pike`，使用各自提交的哈希配置。
 
@@ -26,7 +26,7 @@ ml-kem/
 
 不加 `--kind` 时运行全部检查。安装后自动读取 `share/pqmagic/test_vectors/`，也可用 `--vectors DIR` 指定本目录的位置。
 
-原始数据内容不变，`.gz` 为无损压缩，统一由根 `SHA256SUMS` 校验。来源：
+`.gz` 为无损压缩，所有文件统一由根 `SHA256SUMS` 校验。原始来源：
 
 - SM3 / FIPS202：`PQMagic-adv/test_vec_file/`；原文件名为 `<算法>_<参数>_test_vectors.txt`（算法名用下划线）。
 - NGCC：`append/` 内各算法提交的 `Test_Vectors`。Aigis+、NEV、NEV-AKE 的 ICCS 向量使用 SM3；`manifest.tsv` 供测试程序查找原文件。
@@ -36,3 +36,11 @@ ml-kem/
 SLH-DSA 的外部 ACVP 用例直接把原消息、context 传给公开接口，内部用例使用 `_internal`；测试侧不再代替公开接口添加前缀。SPHINCS-A 原提交没有 context 封装，其原始 KAT 使用 `_internal` 核对，新增封装由 context 测试验证。
 
 SLH-DSA、SPHINCS-A 的 SM3 / robust 变体尚未找到原始 KAT，其核心回归数据放在 [tests/regression/](../tests/regression/README.md)。全部 56 个变体都有公开 context 接口检查，显示在 `SECURITY` 列。
+
+## NGCC 向量修订
+
+下列文件是 PQMagic 修复后的预期输出，不是原提交的官方向量。未列出的文件仍保持原始内容；全部原始文件保留在提交 `6e92df4` 的 Git 历史中。
+
+| 文件 | 修复与变化原因 |
+| --- | --- |
+| `ngcc/aigis-sig-plus/KAT_SIG_Aigis-sig{1,2}.txt` | `sign-01-5`：挑战逐位使用独立正负符号，改变签名及其实际长度。保留原 10 条种子、消息、公私钥；III 文件不变。使用原 ICCS KAT 生成器重新计算，并逐字段检查变化范围。 |

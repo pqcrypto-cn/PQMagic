@@ -96,8 +96,8 @@ void unpack_c(poly *c, const uint8_t seed[SEEDBYTES])
 
 		c->coeffs[i] = c->coeffs[b];
 		c->coeffs[b] = 1 - 2 * (signs & 1);
-		/* Preserve the submitted KAT mapping until sign-01-5 is addressed. */
-		signs = 0;
+		/* Algorithm 24 uses one independent sign bit per nonzero coefficient. */
+		signs >>= 1;
 	}
 }
 

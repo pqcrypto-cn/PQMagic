@@ -192,7 +192,7 @@ int cli_run_ngcc(int (*entry)(void), const char *relative)
         if (status == 0) {
             normalize_newlines(&expected); normalize_newlines(&generated);
             if (expected.size != generated.size || memcmp(expected.data, generated.data, expected.size))
-                status = cli_fail("original KAT mismatch: %s", relative);
+                status = cli_fail("NGCC KAT mismatch: %s", relative);
         }
     }
     if (chdir(original_directory) != 0) return cli_fail("cannot restore working directory");

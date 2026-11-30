@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "api.h"
+#include "hashkdf.h"
 #include "packing.h"
 #include "SIG_AlgorithmInstance.h"
 #include "drng.h"
@@ -14,6 +15,44 @@ DRNG_ctx drng_algorithm;
 #define CHECK(condition) do { if (!(condition)) { \
     fprintf(stderr, "Aigis-Sig+ regression failed at line %d\n", __LINE__); return 1; \
 } } while (0)
+
+static int check_challenge_signs(void)
+{
+    const size_t initial_bytes = PARAM_C <= 64 ? 128 : 256;
+    const int blocks = (int)((initial_bytes + KDF_RATE - 1) / KDF_RATE);
+    uint8_t seed[SEEDBYTES], stream[256 + KDF_RATE];
+    poly challenge;
+    kdfstate state;
+
+    for (unsigned trial = 0; trial < 16; ++trial) {
+        for (size_t i = 0; i < sizeof(seed); ++i) seed[i] = (uint8_t)(trial + i);
+#ifdef USE_ICCS
+        kdf_init(&state, seed, sizeof(seed));
+        kdf_squeezeblocks(stream, blocks, &state);
+#else
+        KDF_ABSORB(&state, seed, sizeof(seed));
+        KDF_SQUEEZEBLOCK(stream, blocks, &state);
+#endif
+        /* Algorithm 24 consumes PARAM_C sign bits; support swaps preserve
+         * their number of negatives, independently of the sampled positions. */
+        unsigned expected_negative = 0, negative = 0, nonzero = 0;
+        for (unsigned i = 0; i < PARAM_C; ++i)
+            expected_negative += (stream[i / 8] >> (i % 8)) & 1;
+        unpack_c(&challenge, seed);
+        for (size_t i = 0; i < PARAM_N; ++i) {
+            CHECK(challenge.coeffs[i] >= -1 && challenge.coeffs[i] <= 1);
+            negative += challenge.coeffs[i] == -1;
+            nonzero += challenge.coeffs[i] != 0;
+        }
+        CHECK(nonzero == PARAM_C);
+        if (negative != expected_negative) {
+            fprintf(stderr, "challenge seed %u: %u negative coefficients, expected %u\n",
+                    trial, negative, expected_negative);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 int main(void)
 {
@@ -91,17 +130,7 @@ int main(void)
     CHECK(polyvecl_uniform_gamma1(&sampler.sampled, sampling_seed, 0) == 0);
     for (size_t i = 0; i < sizeof(sampler.guard); ++i) CHECK(sampler.guard[i] == 0xa5);
 
-    poly challenge;
-    unpack_c(&challenge, seed);
-    int negative = 0, nonzero = 0;
-    for (size_t i = 0; i < PARAM_N; ++i) {
-        negative += challenge.coeffs[i] == -1;
-        nonzero += challenge.coeffs[i] != 0;
-    }
-    CHECK(nonzero == PARAM_C);
-#if PARAM_C > 64
-    CHECK(negative > 1 && negative < PARAM_C);
-#endif
+    CHECK(check_challenge_signs() == 0);
     puts("Aigis-Sig+ correctness and malformed-input checks passed");
     return 0;
 }
