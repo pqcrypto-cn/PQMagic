@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 # PQMagic version.
-project(PQMagic)
+project(PQMagic LANGUAGES C)
 
 enable_testing()
 
@@ -200,19 +200,19 @@ endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     # Set global compile options
-    if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    if(CMAKE_C_COMPILER_ID STREQUAL "MSVC")
         # For MSVC, we can't directly use march=native equivalent
         # So we'll use a more flexible approach by checking CPU features
-        include(CheckCXXCompilerFlag)
+        include(CheckCCompilerFlag)
         
         # Try AVX512 first, then fallback to AVX2, then AVX
-        if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 19.10)  # MSVC 2017+
-            check_cxx_compiler_flag("/arch:AVX512" HAS_AVX512)
+        if(CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 19.10)  # MSVC 2017+
+            check_c_compiler_flag("/arch:AVX512" HAS_AVX512)
             if(HAS_AVX512)
                 add_compile_options(/arch:AVX512)
                 message(STATUS "Using AVX512 instruction set")
             else()
-                check_cxx_compiler_flag("/arch:AVX2" HAS_AVX2)
+                check_c_compiler_flag("/arch:AVX2" HAS_AVX2)
                 if(HAS_AVX2)
                     add_compile_options(/arch:AVX2)
                     message(STATUS "Using AVX2 instruction set")
@@ -229,7 +229,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
         
         # Add common optimization flags
         add_compile_options(/W4 /O2 /Oi /GL)
-    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    elseif(CMAKE_C_COMPILER_ID STREQUAL "Clang")
         add_compile_options(
             -Wall -Wextra -Wpedantic -Wmissing-prototypes -Wredundant-decls -Wshadow
             -Wpointer-arith -fomit-frame-pointer -O3 -mtune=native
@@ -389,7 +389,7 @@ target_link_libraries(pqmagic_static_target PUBLIC ${PQMAGIC_EXTERNAL_LIBRARIES}
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
 
     # Windows has different rules.
-    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    if(CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_C_COMPILER_ID STREQUAL "MSVC")
     # shared：libpqmagic.dll + libpqmagic.lib（import library）
     # static：libpqmagic_static.lib
     message(STATUS "For CLANG/MSVC Set prefix: ${LIBRARY_PREFIX}")

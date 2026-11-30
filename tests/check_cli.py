@@ -43,7 +43,7 @@ def main():
         relative = f'ml-kem/{args.backend}-{parameter}.txt'
         original = (args.vectors / relative).read_bytes()
         manifest = (args.vectors / 'SHA256SUMS').read_text()
-        with tempfile.TemporaryDirectory(prefix='pqmagic-cli-') as directory:
+        with tempfile.TemporaryDirectory(prefix='pqmagic cli-') as directory:
             root = Path(directory)
             vector = root / relative
             vector.parent.mkdir(parents=True)

@@ -38,6 +38,8 @@ ml-kem            512, 768, 1024
 
 KAT 按算法放在 `test_vectors/`，例如 `ml-kem/sm3-768.txt`、`ml-kem/fips202-768.txt`。NGCC 原提交统一放在 `test_vectors/ngcc/`。文件名与来源见 [KAT 说明](test_vectors/README.md)。
 
+库、`pqmagic_test` 和 `pqmagic_bench` 均使用 C11 编译。SLH-DSA 与 SPHINCS-Alpha 的公开签名接口自动处理 `0x00 || context长度 || context || 消息`；原有函数使用空 context，新增 `_ctx` 函数支持最多 255 字节的 context。Alpha 的这层封装是 PQMagic 扩展。密钥格式不变，旧的原始消息签名需使用显式 `_internal` 接口验证。用法见[中文文档](README_CN.md#签名上下文接口)。
+
 ## 性能（Performance）
 
 PQMagic 性能领先于当前最优开源实现 liboqs，**提高2倍**左右。

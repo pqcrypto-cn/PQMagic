@@ -1,6 +1,8 @@
 #include <stddef.h>
 #include <string.h>
 #include <stdint.h>
+#include <limits.h>
+#include "utils/sign_context.h"
 
 #include "api.h"
 #include "params.h"
@@ -93,15 +95,21 @@ PQMAGIC_EXPORT int crypto_sign_keypair(unsigned char *pk, unsigned char *sk)
 /**
  * Returns an array containing a detached signature.
  */
-PQMAGIC_EXPORT int crypto_sign_signature(uint8_t *sig, size_t *siglen,
-                          const uint8_t *m, size_t mlen, const uint8_t *sk)
+PQMAGIC_EXPORT int crypto_sign_signature_internal(uint8_t *sig, size_t *siglen,
+                          const uint8_t *m, size_t mlen, const uint8_t *sk,
+                          const uint8_t *optrand)
 {
     spx_ctx ctx;
+    static const uint8_t empty = 0;
+    if (siglen == NULL) return -1;
+    *siglen = 0;
+    if (sig == NULL || sk == NULL || (mlen != 0 && m == NULL)) return -1;
+    if (m == NULL) m = &empty;
+    if (optrand == NULL) optrand = sk + 2 * SPX_N;
 
     const unsigned char *sk_prf = sk + SPX_N;
     const unsigned char *pk = sk + 2*SPX_N;
 
-    unsigned char optrand[SPX_N];
     unsigned char mhash[SPX_FORS_MSG_BYTES];
     unsigned char root[SPX_N];
     uint32_t i;
@@ -120,10 +128,6 @@ PQMAGIC_EXPORT int crypto_sign_signature(uint8_t *sig, size_t *siglen,
     set_type(wots_addr, SPX_ADDR_TYPE_WOTS);
     set_type(tree_addr, SPX_ADDR_TYPE_HASHTREE);
 
-    /* Optionally, signing can be made non-deterministic using optrand.
-       This can help counter side-channel attacks that would benefit from
-       getting a large number of traces when the signer uses the same nodes. */
-    randombytes(optrand, SPX_N);
     /* Compute the digest randomization value. */
     gen_message_random(sig, sk_prf, optrand, m, mlen, &ctx);
 
@@ -161,10 +165,13 @@ PQMAGIC_EXPORT int crypto_sign_signature(uint8_t *sig, size_t *siglen,
 /**
  * Verifies a detached signature and message under a given public key.
  */
-PQMAGIC_EXPORT int crypto_sign_verify(const uint8_t *sig, size_t siglen,
+PQMAGIC_EXPORT int crypto_sign_verify_internal(const uint8_t *sig, size_t siglen,
                        const uint8_t *m, size_t mlen, const uint8_t *pk)
 {
     spx_ctx ctx;
+    static const uint8_t empty = 0;
+    if (sig == NULL || pk == NULL || (mlen != 0 && m == NULL)) return -1;
+    if (m == NULL) m = &empty;
     const unsigned char *pub_root = pk + SPX_N;
     unsigned char mhash[SPX_FORS_MSG_BYTES];
     unsigned char wots_pk[SPX_WOTS_BYTES];
@@ -241,48 +248,102 @@ PQMAGIC_EXPORT int crypto_sign_verify(const uint8_t *sig, size_t siglen,
 }
 
 
-/**
- * Returns an array containing the signature followed by the message.
- */
-PQMAGIC_EXPORT int crypto_sign(unsigned char *sm, unsigned long long *smlen,
-                const unsigned char *m, unsigned long long mlen,
-                const unsigned char *sk)
+
+/* Pure message encoding is shared by SLH-DSA and the PQMagic Alpha wrapper. */
+PQMAGIC_EXPORT int crypto_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context,
+        size_t context_len, const uint8_t *sk)
 {
-    size_t siglen;
+    uint8_t *encoded;
+    size_t encoded_len;
+    uint8_t optrand[SPX_N];
+    int status;
+    if (siglen == NULL) return -1;
+    *siglen = 0;
+    if (sig == NULL || sk == NULL ||
+        pqmagic_encode_sign_context(&encoded, &encoded_len, m, mlen,
+                                    context, context_len) != 0) return -1;
+    randombytes(optrand, sizeof(optrand));
+    status = crypto_sign_signature_internal(sig, siglen, encoded, encoded_len, sk, optrand);
+    free(encoded);
+    return status;
+}
 
-    crypto_sign_signature(sm, &siglen, m, (size_t)mlen, sk);
+PQMAGIC_EXPORT int crypto_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context,
+        size_t context_len, const uint8_t *pk)
+{
+    uint8_t *encoded;
+    size_t encoded_len;
+    int status;
+    if (sig == NULL || siglen != SPX_BYTES || pk == NULL ||
+        pqmagic_encode_sign_context(&encoded, &encoded_len, m, mlen,
+                                    context, context_len) != 0) return -1;
+    status = crypto_sign_verify_internal(sig, siglen, encoded, encoded_len, pk);
+    free(encoded);
+    return status;
+}
 
-    memmove(sm + SPX_BYTES, m, mlen);
+PQMAGIC_EXPORT int crypto_sign_signature(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk)
+{
+    return crypto_sign_signature_ctx(sig, siglen, m, mlen, NULL, 0, sk);
+}
+
+PQMAGIC_EXPORT int crypto_sign_verify(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk)
+{
+    return crypto_sign_verify_ctx(sig, siglen, m, mlen, NULL, 0, pk);
+}
+
+PQMAGIC_EXPORT int crypto_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk)
+{
+    size_t siglen = 0;
+    if (smlen == NULL) return -1;
+    *smlen = 0;
+    if (sm == NULL || sk == NULL || (mlen != 0 && m == NULL) ||
+        context_len > 255 || (context_len != 0 && context == NULL) ||
+        mlen > SIZE_MAX - SPX_BYTES || mlen > SIZE_MAX - 2 - context_len ||
+        mlen > ULLONG_MAX - SPX_BYTES) return -1;
+    /* Move first so sm == m is supported without overwriting the message. */
+    if (mlen != 0) memmove(sm + SPX_BYTES, m, (size_t)mlen);
+    if (crypto_sign_signature_ctx(sm, &siglen, sm + SPX_BYTES, (size_t)mlen,
+                                  context, context_len, sk) != 0) return -1;
     *smlen = siglen + mlen;
-
     return 0;
 }
 
-/**
- * Verifies a given signature-message pair under a given public key.
- */
-PQMAGIC_EXPORT int crypto_sign_open(unsigned char *m, unsigned long long *mlen,
-                     const unsigned char *sm, unsigned long long smlen,
-                     const unsigned char *pk)
+PQMAGIC_EXPORT int crypto_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk)
 {
-    /* The API caller does not necessarily know what size a signature should be
-       but SPHINCS+ signatures are always exactly SPX_BYTES. */
-    if (smlen < SPX_BYTES) {
-        memset(m, 0, smlen);
-        *mlen = 0;
+    size_t message_len;
+    if (mlen == NULL) return -1;
+    *mlen = 0;
+    if (sm == NULL || pk == NULL || smlen < SPX_BYTES || smlen > SIZE_MAX ||
+        context_len > 255 || (context_len != 0 && context == NULL)) return -1;
+    message_len = (size_t)smlen - SPX_BYTES;
+    if (message_len != 0 && m == NULL) return -1;
+    if (crypto_sign_verify_ctx(sm, SPX_BYTES, sm + SPX_BYTES, message_len,
+                               context, context_len, pk) != 0) {
+        if (message_len != 0) memset(m, 0, message_len);
         return -1;
     }
-
-    *mlen = smlen - SPX_BYTES;
-
-    if (crypto_sign_verify(sm, SPX_BYTES, sm + SPX_BYTES, (size_t)*mlen, pk)) {
-        memset(m, 0, smlen);
-        *mlen = 0;
-        return -1;
-    }
-
-    /* If verification was successful, move the message to the right place. */
-    memmove(m, sm + SPX_BYTES, *mlen);
-
+    if (message_len != 0) memmove(m, sm + SPX_BYTES, message_len);
+    *mlen = message_len;
     return 0;
+}
+
+PQMAGIC_EXPORT int crypto_sign(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen, const unsigned char *sk)
+{
+    return crypto_sign_ctx(sm, smlen, m, mlen, NULL, 0, sk);
+}
+
+PQMAGIC_EXPORT int crypto_sign_open(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen, const unsigned char *pk)
+{
+    return crypto_sign_open_ctx(m, mlen, sm, smlen, NULL, 0, pk);
 }

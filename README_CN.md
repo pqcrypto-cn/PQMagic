@@ -51,7 +51,7 @@ PQMagic-std 和 PQMagic-adv 版本的其余详细测试数据请见官网 https:
 
 ### 使用CMake
 
-需要 CMake 3.16+、支持 C++17 的编译器、Python 3.9+（仅用于配置生成注册表）。默认启用的 QIMEN-PIKE 需要 GMP，KAT 需要 OpenSSL 和 zlib 开发库。macOS 静态库构建还需 `gar`（Homebrew `binutils`）。
+需要 CMake 3.16+、支持 C11 的 C 编译器、Python 3.9+（仅用于配置生成 C 注册表）。库与两个可执行程序均不需要 C++ 编译器或 C++ 运行库。默认启用的 QIMEN-PIKE 需要 GMP，KAT 需要 OpenSSL 和 zlib 开发库。macOS 静态库构建还需 `gar`（Homebrew `binutils`）。
 
 ```sh
 cmake -S . -B build-cli -DUSE_SHAKE=ON
@@ -151,6 +151,26 @@ KAT 按算法放在 `test_vectors/`，文件名区分哈希与参数，例如 `m
   - 如果需要使用其他参数可以在 文件 `Makefile` 中修改 `SPHINCS_A_MODE` 的值。
 - 若需要生成对应算法的性能测试程序，则将上述三个算法文件夹中的 `test/test_speed.c` 文件作为入口文件进行编译。
   - 同样通过修改 `config.h/params.h`/`Makefile` 文件中的对应字段来切换参数。
+
+## 签名上下文接口
+
+SLH-DSA 的 SHA2 / SHAKE simple 公开接口按 FIPS 205 Pure SLH-DSA 编码消息：`0x00 || 单字节context长度 || context || 消息`。SPHINCS-Alpha、SLH-DSA 的 SM3 / robust 变体采用相同封装，属于 PQMagic 扩展。
+
+现有 `..._sign_signature`、`..._sign_verify`、`..._sign`、`..._sign_open` 函数的参数不变，默认使用空 context，仍会添加 `00 00`。带 context 的调用示例：
+
+```c
+const unsigned char context[] = "my-protocol";
+int rc = pqmagic_slh_dsa_shake_128f_simple_std_sign_signature_ctx(
+    sig, &siglen, message, message_len, context, sizeof(context) - 1, sk);
+if (rc == 0) {
+    rc = pqmagic_slh_dsa_shake_128f_simple_std_sign_verify_ctx(
+        sig, siglen, message, message_len, context, sizeof(context) - 1, pk);
+}
+```
+
+SPHINCS-Alpha 使用相同参数顺序，将前缀替换为 `pqmagic_sphincs_a_shake_128f_simple_std_`。`..._sign_ctx` 和 `..._sign_open_ctx` 提供带消息的签名与恢复接口。签名和验签必须使用完全相同的 context；长度上限为 255 字节，空 context 可用 `NULL, 0`。成功返回 `0`，错误或验签失败返回 `-1`。
+
+密钥、签名长度及核心运算不变，原密钥可继续使用。公开接口的签名语义已改变：旧版本直接对原消息生成的签名，需要显式调用 `..._sign_verify_internal` 验证；公开接口不自动回退到旧格式。`..._sign_signature_internal` 直接使用传入的消息字节，不自动添加前缀；`optrand` 长度为公钥一半，传 `NULL` 时使用确定性的 `PK.seed`。它用于原始 KAT 和明确管理消息编码的调用方。Alpha 原提交 KAT 继续验证原核心，不将 PQMagic 的 context 扩展标为 NIST 标准。
 
 ## 联系我们
 

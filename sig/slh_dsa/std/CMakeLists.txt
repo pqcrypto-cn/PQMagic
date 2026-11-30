@@ -179,7 +179,7 @@ add_library(
 # Set library name.
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     # Windows has different rules.
-    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    if(CMAKE_C_COMPILER_ID STREQUAL "Clang" OR CMAKE_C_COMPILER_ID STREQUAL "MSVC")
     # shared：lib*.dll + lib*.lib（import library）
     # static：lib*.lib
     set_target_properties(slh_dsa_target PROPERTIES

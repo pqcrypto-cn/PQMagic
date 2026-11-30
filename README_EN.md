@@ -53,7 +53,7 @@ Please refer to our website (https://pqcrypto.dev/benchmarking/) to see more det
 
 ### Use CMake
 
-Requires CMake 3.16+, a C++17 compiler, and Python 3.9+ for configuration only. QIMEN-PIKE requires GMP; KAT support requires OpenSSL and zlib development libraries. macOS also needs `gar` (Homebrew `binutils`) for the existing static-library build.
+Requires CMake 3.16+, a C11 compiler, and Python 3.9+ to generate C registries at configuration time. The library and both executables require neither a C++ compiler nor a C++ runtime. QIMEN-PIKE requires GMP; KAT support requires OpenSSL and zlib development libraries. macOS also needs `gar` (Homebrew `binutils`) for the existing static-library build.
 
 ```sh
 cmake -S . -B build-cli -DUSE_SHAKE=ON
@@ -192,6 +192,14 @@ These are legacy per-algorithm development entry points. Use the two unified pro
     - If you want to run with other modes, then goto `Makefile` and change `SPHINCS_A_MODE`.
   - For **ML-KEM, Kyber, Aigis-enc, ML-DSA, SLH-DSA, Dilithium,  Aigis-sig and SPHINCS-Alpha**, set `test/test_speed.c` as main file and compile, you can get corresponding speed test binary.
     - If you want to run other security level algorithm, then also change the macro in `config.h/params.h/Makefile` as mentioned above.
+
+## Signature contexts
+
+The public SLH-DSA SHA2 / SHAKE simple API implements FIPS 205 Pure message encoding: `0x00 || one-byte context length || context || message`. SPHINCS-Alpha and the SM3 / robust variants use the same wrapper as a PQMagic extension.
+
+Existing `..._sign_signature`, `..._sign_verify`, `..._sign`, and `..._sign_open` signatures are unchanged and use an empty context, including the required `00 00` prefix. The new `..._sign_signature_ctx` and `..._sign_verify_ctx` take `context, context_len` immediately before the key argument; `..._sign_ctx` and `..._sign_open_ctx` do the same for attached signatures. Contexts must match exactly and are limited to 255 bytes; use `NULL, 0` for an empty context. Success returns `0`; errors and invalid signatures return `-1`.
+
+Keys, signature sizes, and the core algorithms are unchanged. Existing keys remain usable. Old raw-message signatures must be verified explicitly with `..._sign_verify_internal`; public verification does not fall back to the old encoding. The internal signing API uses the supplied message bytes without adding a prefix and takes an `optrand` of half the public-key size; `NULL` selects deterministic `PK.seed`. Original Alpha KATs continue to exercise the raw internal API, while separate tests cover the context extension.
 
 ## Contact Us
 

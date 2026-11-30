@@ -40,7 +40,7 @@ unsigned long long crypto_sign_seedbytes(void);
 /*
  * Generates a SPHINCS+ key pair given a seed.
  * Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
- * Format pk: [root || PUB_SEED]
+ * Format pk: [PUB_SEED || root]
  */
 #define crypto_sign_seed_keypair SPX_NAMESPACE(sign_seed_keypair)
 int crypto_sign_seed_keypair(unsigned char *pk, unsigned char *sk,
@@ -49,7 +49,7 @@ int crypto_sign_seed_keypair(unsigned char *pk, unsigned char *sk,
 /*
  * Generates a SPHINCS+ key pair.
  * Format sk: [SK_SEED || SK_PRF || PUB_SEED || root]
- * Format pk: [root || PUB_SEED]
+ * Format pk: [PUB_SEED || root]
  */
 #define crypto_sign_keypair SPX_NAMESPACE(sign_keypair)
 int crypto_sign_keypair(unsigned char *pk, unsigned char *sk);
@@ -83,5 +83,35 @@ int crypto_sign(unsigned char *sm, unsigned long long *smlen,
 int crypto_sign_open(unsigned char *m, unsigned long long *mlen,
                      const unsigned char *sm, unsigned long long smlen,
                      const unsigned char *pk);
+
+#define crypto_sign_signature_ctx SPX_NAMESPACE(sign_signature_ctx)
+#define crypto_sign_verify_ctx SPX_NAMESPACE(sign_verify_ctx)
+#define crypto_sign_ctx SPX_NAMESPACE(sign_ctx)
+#define crypto_sign_open_ctx SPX_NAMESPACE(sign_open_ctx)
+#define crypto_sign_signature_internal SPX_NAMESPACE(sign_signature_internal)
+#define crypto_sign_verify_internal SPX_NAMESPACE(sign_verify_internal)
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * SM3 and robust variants use this as a PQMagic extension.
+ */
+int crypto_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int crypto_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int crypto_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int crypto_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is SPX_N bytes;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int crypto_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int crypto_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
 
 #endif

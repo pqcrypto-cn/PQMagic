@@ -57,25 +57,23 @@ function(pqmagic_finish_cli)
             "${CMAKE_SOURCE_DIR}/test_vectors/ngcc/manifest.tsv")
     endif()
 
-    add_library(pqmagic_cli_algorithms OBJECT "${GENERATED}/algorithms.cpp")
+    add_library(pqmagic_cli_algorithms OBJECT "${GENERATED}/algorithms.c")
     target_include_directories(pqmagic_cli_algorithms PRIVATE "${CLI_DIR}")
-    set_target_properties(pqmagic_cli_algorithms PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
     foreach(PROGRAM test bench)
         if((PROGRAM STREQUAL "test" AND (ENABLE_TEST OR ENABLE_KAT)) OR
            (PROGRAM STREQUAL "bench" AND ENABLE_BENCH))
-            add_executable(pqmagic_${PROGRAM} "${CLI_DIR}/main.cpp" "${CLI_DIR}/runner.cpp"
+            add_executable(pqmagic_${PROGRAM} "${CLI_DIR}/main.c" "${CLI_DIR}/runner.c"
                 $<TARGET_OBJECTS:pqmagic_cli_algorithms>)
             target_include_directories(pqmagic_${PROGRAM} PRIVATE "${CLI_DIR}")
             target_link_libraries(pqmagic_${PROGRAM} PRIVATE pqmagic_static_target)
             target_compile_definitions(pqmagic_${PROGRAM} PRIVATE
                 PQMAGIC_CLI_${PROGRAM}=1 PQMAGIC_DEFAULT_VECTORS="${CMAKE_SOURCE_DIR}/test_vectors"
                 PQMAGIC_HASH_BACKEND="$<IF:$<BOOL:${USE_SHAKE}>,SHAKE,SM3>")
-            set_target_properties(pqmagic_${PROGRAM} PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON)
             install(TARGETS pqmagic_${PROGRAM} RUNTIME DESTINATION bin)
         endif()
     endforeach()
     if(TARGET pqmagic_test)
-        target_sources(pqmagic_test PRIVATE "${GENERATED}/native_tests.cpp")
+        target_sources(pqmagic_test PRIVATE "${GENERATED}/native_tests.c")
         foreach(MODULE IN LISTS MODULES)
             target_sources(pqmagic_test PRIVATE $<TARGET_OBJECTS:${MODULE}>)
         endforeach()
@@ -88,8 +86,8 @@ function(pqmagic_finish_cli)
             target_compile_definitions(pqmagic_test_drbg PRIVATE randombytes=pqcli_drbg_randombytes
                 randombytes_init=pqcli_drbg_init)
             target_link_libraries(pqmagic_test_drbg PRIVATE OpenSSL::Crypto)
-            target_sources(pqmagic_test PRIVATE "${CLI_DIR}/saved_kat.cpp"
-                "${CMAKE_SOURCE_DIR}/tests/kat_randombytes.c" "${GENERATED}/baselines.cpp"
+            target_sources(pqmagic_test PRIVATE "${CLI_DIR}/saved_kat.c"
+                "${CMAKE_SOURCE_DIR}/tests/kat_randombytes.c" "${GENERATED}/baselines.c"
                 $<TARGET_OBJECTS:pqmagic_test_system_rng> $<TARGET_OBJECTS:pqmagic_test_drbg>)
             target_compile_definitions(pqmagic_test PRIVATE PQMAGIC_CLI_KAT=1 PQMAGIC_KAT_SYSTEM_FALLBACK=1)
             target_link_libraries(pqmagic_test PRIVATE OpenSSL::Crypto ZLIB::ZLIB)

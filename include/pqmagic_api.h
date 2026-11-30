@@ -218,7 +218,7 @@ int pqmagic_slh_dsa_sha2_128f_simple_std_sign_keypair(unsigned char *pk, unsigne
 int pqmagic_slh_dsa_sha2_128f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                         const unsigned char *m, size_t mlen,
                                                         const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_sha2_128f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                      const unsigned char *m, size_t mlen,
@@ -235,6 +235,30 @@ int pqmagic_slh_dsa_sha2_128f_simple_std_sign_open(unsigned char *m, unsigned lo
                                                    const unsigned char *sm, unsigned long long smlen,
                                                    const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_sha2_128f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_sha2_128f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_sha2_128f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_sha2_128f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_sha2_128f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_sha2_128f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHA2_128s_PUBLICKEYBYTES   32
 #define SLH_DSA_SHA2_128s_SECRETKEYBYTES   64
 #define SLH_DSA_SHA2_128s_SIGBYTES         7856
@@ -247,7 +271,7 @@ int pqmagic_slh_dsa_sha2_128s_simple_std_sign_keypair(unsigned char *pk, unsigne
 int pqmagic_slh_dsa_sha2_128s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                         const unsigned char *m, size_t mlen,
                                                         const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_sha2_128s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                      const unsigned char *m, size_t mlen,
@@ -264,6 +288,30 @@ int pqmagic_slh_dsa_sha2_128s_simple_std_sign_open(unsigned char *m, unsigned lo
                                                    const unsigned char *sm, unsigned long long smlen,
                                                    const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_sha2_128s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_sha2_128s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_sha2_128s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_sha2_128s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_sha2_128s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_sha2_128s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHA2_192f_PUBLICKEYBYTES   48
 #define SLH_DSA_SHA2_192f_SECRETKEYBYTES   96
 #define SLH_DSA_SHA2_192f_SIGBYTES         35664
@@ -276,7 +324,7 @@ int pqmagic_slh_dsa_sha2_192f_simple_std_sign_keypair(unsigned char *pk, unsigne
 int pqmagic_slh_dsa_sha2_192f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                         const unsigned char *m, size_t mlen,
                                                         const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_sha2_192f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                      const unsigned char *m, size_t mlen,
@@ -293,6 +341,30 @@ int pqmagic_slh_dsa_sha2_192f_simple_std_sign_open(unsigned char *m, unsigned lo
                                                    const unsigned char *sm, unsigned long long smlen,
                                                    const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_sha2_192f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_sha2_192f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_sha2_192f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_sha2_192f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_sha2_192f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_sha2_192f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHA2_192s_PUBLICKEYBYTES   48
 #define SLH_DSA_SHA2_192s_SECRETKEYBYTES   96
 #define SLH_DSA_SHA2_192s_SIGBYTES         16224
@@ -305,7 +377,7 @@ int pqmagic_slh_dsa_sha2_192s_simple_std_sign_keypair(unsigned char *pk, unsigne
 int pqmagic_slh_dsa_sha2_192s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                         const unsigned char *m, size_t mlen,
                                                         const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_sha2_192s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                      const unsigned char *m, size_t mlen,
@@ -322,6 +394,30 @@ int pqmagic_slh_dsa_sha2_192s_simple_std_sign_open(unsigned char *m, unsigned lo
                                                    const unsigned char *sm, unsigned long long smlen,
                                                    const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_sha2_192s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_sha2_192s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_sha2_192s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_sha2_192s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_sha2_192s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_sha2_192s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHA2_256f_PUBLICKEYBYTES   64
 #define SLH_DSA_SHA2_256f_SECRETKEYBYTES   128
 #define SLH_DSA_SHA2_256f_SIGBYTES         49856
@@ -334,7 +430,7 @@ int pqmagic_slh_dsa_sha2_256f_simple_std_sign_keypair(unsigned char *pk, unsigne
 int pqmagic_slh_dsa_sha2_256f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                         const unsigned char *m, size_t mlen,
                                                         const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_sha2_256f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                      const unsigned char *m, size_t mlen,
@@ -351,6 +447,30 @@ int pqmagic_slh_dsa_sha2_256f_simple_std_sign_open(unsigned char *m, unsigned lo
                                                    const unsigned char *sm, unsigned long long smlen,
                                                    const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_sha2_256f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_sha2_256f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_sha2_256f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_sha2_256f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_sha2_256f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_sha2_256f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHA2_256s_PUBLICKEYBYTES   64
 #define SLH_DSA_SHA2_256s_SECRETKEYBYTES   128
 #define SLH_DSA_SHA2_256s_SIGBYTES         29792
@@ -363,7 +483,7 @@ int pqmagic_slh_dsa_sha2_256s_simple_std_sign_keypair(unsigned char *pk, unsigne
 int pqmagic_slh_dsa_sha2_256s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                         const unsigned char *m, size_t mlen,
                                                         const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_sha2_256s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                      const unsigned char *m, size_t mlen,
@@ -379,6 +499,30 @@ int pqmagic_slh_dsa_sha2_256s_simple_std_sign(unsigned char *sm, unsigned long l
 int pqmagic_slh_dsa_sha2_256s_simple_std_sign_open(unsigned char *m, unsigned long long *mlen,
                                                    const unsigned char *sm, unsigned long long smlen,
                                                    const unsigned char *pk);
+
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_sha2_256s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_sha2_256s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_sha2_256s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_sha2_256s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_sha2_256s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_sha2_256s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
 
 // ******************* SHA2 ****************** //
 
@@ -397,7 +541,7 @@ int pqmagic_slh_dsa_shake_128f_simple_std_sign_keypair(unsigned char *pk, unsign
 int pqmagic_slh_dsa_shake_128f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                          const unsigned char *m, size_t mlen,
                                                          const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_shake_128f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                       const unsigned char *m, size_t mlen,
@@ -414,6 +558,30 @@ int pqmagic_slh_dsa_shake_128f_simple_std_sign_open(unsigned char *m, unsigned l
                                                     const unsigned char *sm, unsigned long long smlen,
                                                     const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_shake_128f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_shake_128f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_shake_128f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_shake_128f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_shake_128f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_shake_128f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHAKE_128s_PUBLICKEYBYTES   32
 #define SLH_DSA_SHAKE_128s_SECRETKEYBYTES   64
 #define SLH_DSA_SHAKE_128s_SIGBYTES         7856
@@ -426,7 +594,7 @@ int pqmagic_slh_dsa_shake_128s_simple_std_sign_keypair(unsigned char *pk, unsign
 int pqmagic_slh_dsa_shake_128s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                          const unsigned char *m, size_t mlen,
                                                          const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_shake_128s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                       const unsigned char *m, size_t mlen,
@@ -443,6 +611,30 @@ int pqmagic_slh_dsa_shake_128s_simple_std_sign_open(unsigned char *m, unsigned l
                                                     const unsigned char *sm, unsigned long long smlen,
                                                     const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_shake_128s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_shake_128s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_shake_128s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_shake_128s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_shake_128s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_shake_128s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHAKE_192f_PUBLICKEYBYTES   48
 #define SLH_DSA_SHAKE_192f_SECRETKEYBYTES   96
 #define SLH_DSA_SHAKE_192f_SIGBYTES         35664
@@ -455,7 +647,7 @@ int pqmagic_slh_dsa_shake_192f_simple_std_sign_keypair(unsigned char *pk, unsign
 int pqmagic_slh_dsa_shake_192f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                          const unsigned char *m, size_t mlen,
                                                          const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_shake_192f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                       const unsigned char *m, size_t mlen,
@@ -472,6 +664,30 @@ int pqmagic_slh_dsa_shake_192f_simple_std_sign_open(unsigned char *m, unsigned l
                                                     const unsigned char *sm, unsigned long long smlen,
                                                     const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_shake_192f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_shake_192f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_shake_192f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_shake_192f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_shake_192f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_shake_192f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHAKE_192s_PUBLICKEYBYTES   48
 #define SLH_DSA_SHAKE_192s_SECRETKEYBYTES   96
 #define SLH_DSA_SHAKE_192s_SIGBYTES         16224
@@ -484,7 +700,7 @@ int pqmagic_slh_dsa_shake_192s_simple_std_sign_keypair(unsigned char *pk, unsign
 int pqmagic_slh_dsa_shake_192s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                          const unsigned char *m, size_t mlen,
                                                          const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_shake_192s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                       const unsigned char *m, size_t mlen,
@@ -501,6 +717,30 @@ int pqmagic_slh_dsa_shake_192s_simple_std_sign_open(unsigned char *m, unsigned l
                                                     const unsigned char *sm, unsigned long long smlen,
                                                     const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_shake_192s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_shake_192s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_shake_192s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_shake_192s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_shake_192s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_shake_192s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHAKE_256f_PUBLICKEYBYTES   64
 #define SLH_DSA_SHAKE_256f_SECRETKEYBYTES   128
 #define SLH_DSA_SHAKE_256f_SIGBYTES         49856
@@ -513,7 +753,7 @@ int pqmagic_slh_dsa_shake_256f_simple_std_sign_keypair(unsigned char *pk, unsign
 int pqmagic_slh_dsa_shake_256f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                          const unsigned char *m, size_t mlen,
                                                          const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_shake_256f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                       const unsigned char *m, size_t mlen,
@@ -530,6 +770,30 @@ int pqmagic_slh_dsa_shake_256f_simple_std_sign_open(unsigned char *m, unsigned l
                                                     const unsigned char *sm, unsigned long long smlen,
                                                     const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_shake_256f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_shake_256f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_shake_256f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_shake_256f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_shake_256f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_shake_256f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SHAKE_256s_PUBLICKEYBYTES   64
 #define SLH_DSA_SHAKE_256s_SECRETKEYBYTES   128
 #define SLH_DSA_SHAKE_256s_SIGBYTES         29792
@@ -542,7 +806,7 @@ int pqmagic_slh_dsa_shake_256s_simple_std_sign_keypair(unsigned char *pk, unsign
 int pqmagic_slh_dsa_shake_256s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                          const unsigned char *m, size_t mlen,
                                                          const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_shake_256s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                       const unsigned char *m, size_t mlen,
@@ -558,6 +822,30 @@ int pqmagic_slh_dsa_shake_256s_simple_std_sign(unsigned char *sm, unsigned long 
 int pqmagic_slh_dsa_shake_256s_simple_std_sign_open(unsigned char *m, unsigned long long *mlen,
                                                     const unsigned char *sm, unsigned long long smlen,
                                                     const unsigned char *pk);
+
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_shake_256s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_shake_256s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_shake_256s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_shake_256s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_shake_256s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_shake_256s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
 
 // ******************* SHAKE ****************** //
 
@@ -575,7 +863,7 @@ int pqmagic_slh_dsa_sm3_128f_simple_std_sign_keypair(unsigned char *pk, unsigned
 int pqmagic_slh_dsa_sm3_128f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                        const unsigned char *m, size_t mlen,
                                                        const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_sm3_128f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                     const unsigned char *m, size_t mlen,
@@ -592,6 +880,30 @@ int pqmagic_slh_dsa_sm3_128f_simple_std_sign_open(unsigned char *m, unsigned lon
                                                   const unsigned char *sm, unsigned long long smlen,
                                                   const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_sm3_128f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_sm3_128f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_sm3_128f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_sm3_128f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_sm3_128f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_sm3_128f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SLH_DSA_SM3_128s_PUBLICKEYBYTES   32
 #define SLH_DSA_SM3_128s_SECRETKEYBYTES   64
 #define SLH_DSA_SM3_128s_SIGBYTES         7856
@@ -604,7 +916,7 @@ int pqmagic_slh_dsa_sm3_128s_simple_std_sign_keypair(unsigned char *pk, unsigned
 int pqmagic_slh_dsa_sm3_128s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                        const unsigned char *m, size_t mlen,
                                                        const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_slh_dsa_sm3_128s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                     const unsigned char *m, size_t mlen,
@@ -620,6 +932,30 @@ int pqmagic_slh_dsa_sm3_128s_simple_std_sign(unsigned char *sm, unsigned long lo
 int pqmagic_slh_dsa_sm3_128s_simple_std_sign_open(unsigned char *m, unsigned long long *mlen,
                                                   const unsigned char *sm, unsigned long long smlen,
                                                   const unsigned char *pk);
+
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ */
+int pqmagic_slh_dsa_sm3_128s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_slh_dsa_sm3_128s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_slh_dsa_sm3_128s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_slh_dsa_sm3_128s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_slh_dsa_sm3_128s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_slh_dsa_sm3_128s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
 
 // ******************* SM3 ****************** //
 
@@ -1000,7 +1336,7 @@ int pqmagic_sphincs_a_sha2_128f_simple_std_sign_keypair(unsigned char *pk, unsig
 int pqmagic_sphincs_a_sha2_128f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                           const unsigned char *m, size_t mlen,
                                                           const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_sha2_128f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                        const unsigned char *m, size_t mlen,
@@ -1017,6 +1353,31 @@ int pqmagic_sphincs_a_sha2_128f_simple_std_sign_open(unsigned char *m, unsigned 
                                                      const unsigned char *sm, unsigned long long smlen,
                                                      const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_sha2_128f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_sha2_128f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_sha2_128f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_sha2_128f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_sha2_128f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_sha2_128f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHA2_128s_PUBLICKEYBYTES   32
 #define SPHINCS_A_SHA2_128s_SECRETKEYBYTES   64
 #define SPHINCS_A_SHA2_128s_SIGBYTES         6880
@@ -1029,7 +1390,7 @@ int pqmagic_sphincs_a_sha2_128s_simple_std_sign_keypair(unsigned char *pk, unsig
 int pqmagic_sphincs_a_sha2_128s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                           const unsigned char *m, size_t mlen,
                                                           const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_sha2_128s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                        const unsigned char *m, size_t mlen,
@@ -1046,6 +1407,31 @@ int pqmagic_sphincs_a_sha2_128s_simple_std_sign_open(unsigned char *m, unsigned 
                                                      const unsigned char *sm, unsigned long long smlen,
                                                      const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_sha2_128s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_sha2_128s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_sha2_128s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_sha2_128s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_sha2_128s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_sha2_128s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHA2_192f_PUBLICKEYBYTES   48
 #define SPHINCS_A_SHA2_192f_SECRETKEYBYTES   96
 #define SPHINCS_A_SHA2_192f_SIGBYTES         34896
@@ -1058,7 +1444,7 @@ int pqmagic_sphincs_a_sha2_192f_simple_std_sign_keypair(unsigned char *pk, unsig
 int pqmagic_sphincs_a_sha2_192f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                           const unsigned char *m, size_t mlen,
                                                           const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_sha2_192f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                        const unsigned char *m, size_t mlen,
@@ -1075,6 +1461,31 @@ int pqmagic_sphincs_a_sha2_192f_simple_std_sign_open(unsigned char *m, unsigned 
                                                      const unsigned char *sm, unsigned long long smlen,
                                                      const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_sha2_192f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_sha2_192f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_sha2_192f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_sha2_192f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_sha2_192f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_sha2_192f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHA2_192s_PUBLICKEYBYTES   48
 #define SPHINCS_A_SHA2_192s_SECRETKEYBYTES   96
 #define SPHINCS_A_SHA2_192s_SIGBYTES         14568
@@ -1087,7 +1498,7 @@ int pqmagic_sphincs_a_sha2_192s_simple_std_sign_keypair(unsigned char *pk, unsig
 int pqmagic_sphincs_a_sha2_192s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                           const unsigned char *m, size_t mlen,
                                                           const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_sha2_192s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                        const unsigned char *m, size_t mlen,
@@ -1104,6 +1515,31 @@ int pqmagic_sphincs_a_sha2_192s_simple_std_sign_open(unsigned char *m, unsigned 
                                                      const unsigned char *sm, unsigned long long smlen,
                                                      const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_sha2_192s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_sha2_192s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_sha2_192s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_sha2_192s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_sha2_192s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_sha2_192s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHA2_256f_PUBLICKEYBYTES   64
 #define SPHINCS_A_SHA2_256f_SECRETKEYBYTES   128
 #define SPHINCS_A_SHA2_256f_SIGBYTES         49312
@@ -1116,7 +1552,7 @@ int pqmagic_sphincs_a_sha2_256f_simple_std_sign_keypair(unsigned char *pk, unsig
 int pqmagic_sphincs_a_sha2_256f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                           const unsigned char *m, size_t mlen,
                                                           const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_sha2_256f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                        const unsigned char *m, size_t mlen,
@@ -1133,6 +1569,31 @@ int pqmagic_sphincs_a_sha2_256f_simple_std_sign_open(unsigned char *m, unsigned 
                                                      const unsigned char *sm, unsigned long long smlen,
                                                      const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_sha2_256f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_sha2_256f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_sha2_256f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_sha2_256f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_sha2_256f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_sha2_256f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHA2_256s_PUBLICKEYBYTES   64
 #define SPHINCS_A_SHA2_256s_SECRETKEYBYTES   128
 #define SPHINCS_A_SHA2_256s_SIGBYTES         27232
@@ -1145,7 +1606,7 @@ int pqmagic_sphincs_a_sha2_256s_simple_std_sign_keypair(unsigned char *pk, unsig
 int pqmagic_sphincs_a_sha2_256s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                           const unsigned char *m, size_t mlen,
                                                           const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_sha2_256s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                        const unsigned char *m, size_t mlen,
@@ -1161,6 +1622,31 @@ int pqmagic_sphincs_a_sha2_256s_simple_std_sign(unsigned char *sm, unsigned long
 int pqmagic_sphincs_a_sha2_256s_simple_std_sign_open(unsigned char *m, unsigned long long *mlen,
                                                      const unsigned char *sm, unsigned long long smlen,
                                                      const unsigned char *pk);
+
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_sha2_256s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_sha2_256s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_sha2_256s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_sha2_256s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_sha2_256s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_sha2_256s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
 
 // ******************* SHA2 ****************** //
 
@@ -1179,7 +1665,7 @@ int pqmagic_sphincs_a_shake_128f_simple_std_sign_keypair(unsigned char *pk, unsi
 int pqmagic_sphincs_a_shake_128f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                            const unsigned char *m, size_t mlen,
                                                            const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_shake_128f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                         const unsigned char *m, size_t mlen,
@@ -1196,6 +1682,31 @@ int pqmagic_sphincs_a_shake_128f_simple_std_sign_open(unsigned char *m, unsigned
                                                       const unsigned char *sm, unsigned long long smlen,
                                                       const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_shake_128f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_shake_128f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_shake_128f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_shake_128f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_shake_128f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_shake_128f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHAKE_128s_PUBLICKEYBYTES   32
 #define SPHINCS_A_SHAKE_128s_SECRETKEYBYTES   64
 #define SPHINCS_A_SHAKE_128s_SIGBYTES         6880
@@ -1208,7 +1719,7 @@ int pqmagic_sphincs_a_shake_128s_simple_std_sign_keypair(unsigned char *pk, unsi
 int pqmagic_sphincs_a_shake_128s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                            const unsigned char *m, size_t mlen,
                                                            const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_shake_128s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                         const unsigned char *m, size_t mlen,
@@ -1225,6 +1736,31 @@ int pqmagic_sphincs_a_shake_128s_simple_std_sign_open(unsigned char *m, unsigned
                                                       const unsigned char *sm, unsigned long long smlen,
                                                       const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_shake_128s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_shake_128s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_shake_128s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_shake_128s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_shake_128s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_shake_128s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHAKE_192f_PUBLICKEYBYTES   48
 #define SPHINCS_A_SHAKE_192f_SECRETKEYBYTES   96
 #define SPHINCS_A_SHAKE_192f_SIGBYTES         34896
@@ -1237,7 +1773,7 @@ int pqmagic_sphincs_a_shake_192f_simple_std_sign_keypair(unsigned char *pk, unsi
 int pqmagic_sphincs_a_shake_192f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                            const unsigned char *m, size_t mlen,
                                                            const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_shake_192f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                         const unsigned char *m, size_t mlen,
@@ -1254,6 +1790,31 @@ int pqmagic_sphincs_a_shake_192f_simple_std_sign_open(unsigned char *m, unsigned
                                                       const unsigned char *sm, unsigned long long smlen,
                                                       const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_shake_192f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_shake_192f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_shake_192f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_shake_192f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_shake_192f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_shake_192f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHAKE_192s_PUBLICKEYBYTES   48
 #define SPHINCS_A_SHAKE_192s_SECRETKEYBYTES   96
 #define SPHINCS_A_SHAKE_192s_SIGBYTES         14568
@@ -1266,7 +1827,7 @@ int pqmagic_sphincs_a_shake_192s_simple_std_sign_keypair(unsigned char *pk, unsi
 int pqmagic_sphincs_a_shake_192s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                            const unsigned char *m, size_t mlen,
                                                            const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_shake_192s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                         const unsigned char *m, size_t mlen,
@@ -1283,6 +1844,31 @@ int pqmagic_sphincs_a_shake_192s_simple_std_sign_open(unsigned char *m, unsigned
                                                       const unsigned char *sm, unsigned long long smlen,
                                                       const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_shake_192s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_shake_192s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_shake_192s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_shake_192s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_shake_192s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_shake_192s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHAKE_256f_PUBLICKEYBYTES   64
 #define SPHINCS_A_SHAKE_256f_SECRETKEYBYTES   128
 #define SPHINCS_A_SHAKE_256f_SIGBYTES         49312
@@ -1295,7 +1881,7 @@ int pqmagic_sphincs_a_shake_256f_simple_std_sign_keypair(unsigned char *pk, unsi
 int pqmagic_sphincs_a_shake_256f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                            const unsigned char *m, size_t mlen,
                                                            const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_shake_256f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                         const unsigned char *m, size_t mlen,
@@ -1312,6 +1898,31 @@ int pqmagic_sphincs_a_shake_256f_simple_std_sign_open(unsigned char *m, unsigned
                                                       const unsigned char *sm, unsigned long long smlen,
                                                       const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_shake_256f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_shake_256f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_shake_256f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_shake_256f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_shake_256f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_shake_256f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SHAKE_256s_PUBLICKEYBYTES   64
 #define SPHINCS_A_SHAKE_256s_SECRETKEYBYTES   128
 #define SPHINCS_A_SHAKE_256s_SIGBYTES         27232
@@ -1324,7 +1935,7 @@ int pqmagic_sphincs_a_shake_256s_simple_std_sign_keypair(unsigned char *pk, unsi
 int pqmagic_sphincs_a_shake_256s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                            const unsigned char *m, size_t mlen,
                                                            const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_shake_256s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                         const unsigned char *m, size_t mlen,
@@ -1340,6 +1951,31 @@ int pqmagic_sphincs_a_shake_256s_simple_std_sign(unsigned char *sm, unsigned lon
 int pqmagic_sphincs_a_shake_256s_simple_std_sign_open(unsigned char *m, unsigned long long *mlen,
                                                       const unsigned char *sm, unsigned long long smlen,
                                                       const unsigned char *pk);
+
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_shake_256s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_shake_256s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_shake_256s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_shake_256s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_shake_256s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_shake_256s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
 
 // ******************* SHAKE ****************** //
 
@@ -1357,7 +1993,7 @@ int pqmagic_sphincs_a_sm3_128f_simple_std_sign_keypair(unsigned char *pk, unsign
 int pqmagic_sphincs_a_sm3_128f_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                          const unsigned char *m, size_t mlen,
                                                          const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_sm3_128f_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                       const unsigned char *m, size_t mlen,
@@ -1374,6 +2010,31 @@ int pqmagic_sphincs_a_sm3_128f_simple_std_sign_open(unsigned char *m, unsigned l
                                                     const unsigned char *sm, unsigned long long smlen,
                                                     const unsigned char *pk);
 
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_sm3_128f_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_sm3_128f_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_sm3_128f_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_sm3_128f_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_sm3_128f_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_sm3_128f_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
+
 #define SPHINCS_A_SM3_128s_PUBLICKEYBYTES   32
 #define SPHINCS_A_SM3_128s_SECRETKEYBYTES   64
 #define SPHINCS_A_SM3_128s_SIGBYTES         6880
@@ -1386,7 +2047,7 @@ int pqmagic_sphincs_a_sm3_128s_simple_std_sign_keypair(unsigned char *pk, unsign
 int pqmagic_sphincs_a_sm3_128s_simple_std_sign_signature(unsigned char *sm, size_t *smlen,
                                                          const unsigned char *m, size_t mlen,
                                                          const unsigned char *sk);
-// return 0/1 if verification failed/success, or return error code (neg number).
+// Return 0 for a valid signature, -1 for an invalid signature.
 // sm pointer to output signature (of length CRYPTO_BYTES)
 int pqmagic_sphincs_a_sm3_128s_simple_std_sign_verify(const unsigned char *sm, size_t smlen,
                                                       const unsigned char *m, size_t mlen,
@@ -1402,6 +2063,31 @@ int pqmagic_sphincs_a_sm3_128s_simple_std_sign(unsigned char *sm, unsigned long 
 int pqmagic_sphincs_a_sm3_128s_simple_std_sign_open(unsigned char *m, unsigned long long *mlen,
                                                     const unsigned char *sm, unsigned long long smlen,
                                                     const unsigned char *pk);
+
+/* Pure encoding: 0x00 || context length || context || message (context <= 255 bytes).
+ * The functions without _ctx use an empty context. Return 0 on success, -1 on failure.
+ * Alpha uses this as a PQMagic extension, not as part of its NIST submission.
+ */
+int pqmagic_sphincs_a_sm3_128s_simple_std_sign_signature_ctx(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *sk);
+int pqmagic_sphincs_a_sm3_128s_simple_std_sign_verify_ctx(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *context, size_t context_len,
+        const uint8_t *pk);
+int pqmagic_sphincs_a_sm3_128s_simple_std_sign_ctx(unsigned char *sm, unsigned long long *smlen,
+        const unsigned char *m, unsigned long long mlen,
+        const unsigned char *context, size_t context_len, const unsigned char *sk);
+int pqmagic_sphincs_a_sm3_128s_simple_std_sign_open_ctx(unsigned char *m, unsigned long long *mlen,
+        const unsigned char *sm, unsigned long long smlen,
+        const unsigned char *context, size_t context_len, const unsigned char *pk);
+/* Raw internal input, without context encoding. optrand is half the public-key size;
+ * NULL selects the deterministic PK.seed randomizer. Intended for KATs and
+ * callers implementing their own explicit message encoding. */
+int pqmagic_sphincs_a_sm3_128s_simple_std_sign_signature_internal(uint8_t *sig, size_t *siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *sk, const uint8_t *optrand);
+int pqmagic_sphincs_a_sm3_128s_simple_std_sign_verify_internal(const uint8_t *sig, size_t siglen,
+        const uint8_t *m, size_t mlen, const uint8_t *pk);
+
 
 // ******************* SM3 ****************** //
 
