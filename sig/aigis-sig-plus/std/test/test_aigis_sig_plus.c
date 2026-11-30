@@ -9,6 +9,7 @@
 #include "drng.h"
 
 #ifdef USE_ICCS
+#include "auxfunc.h"
 DRNG_ctx drng_algorithm;
 #endif
 
@@ -64,6 +65,19 @@ int main(void)
 
 #ifdef USE_ICCS
     CHECK(init_random_number(&drng_algorithm, message, sizeof(message)) == 0);
+    /* Fix the deterministic ICCS mapping independently of the random source
+     * and of how callers split the squeeze operations. */
+    kdfstate state;
+    unsigned char whole[96], split[96], xof[96];
+    CHECK(pseudoXOF(sizeof(xof) * 8, message, sizeof(message) * 8, xof) == 0);
+    kdf_init(&state, message, sizeof(message));
+    kdf_squeezeblocks(whole, 3, &state);
+    kdf_init(&state, message, sizeof(message));
+    kdf_squeezeblocks(split, 1, &state);
+    kdf_squeezeblocks(split + 32, 0, &state);
+    kdf_squeezeblocks(split + 32, 2, &state);
+    CHECK(memcmp(whole, xof, sizeof(xof)) == 0);
+    CHECK(memcmp(split, xof, sizeof(xof)) == 0);
 #endif
 
     if (msig_keygen(public_key, secret_key) != 0 ||

@@ -43,5 +43,5 @@ SLH-DSA、SPHINCS-A 的 SM3 / robust 变体尚未找到原始 KAT，其核心回
 
 | 文件 | 修复与变化原因 |
 | --- | --- |
-| `ngcc/aigis-sig-plus/KAT_SIG_Aigis-sig{1,2}.txt` | `sign-01-5`：挑战逐位使用独立正负符号，改变签名及其实际长度。保留原 10 条种子、消息、公私钥；III 文件不变。使用原 ICCS KAT 生成器重新计算，并逐字段检查变化范围。 |
+| `ngcc/aigis-sig-plus/KAT_SIG_Aigis-sig{1,2,3}.txt` | `sign-01-5`：I/II 挑战逐位使用独立正负符号，单独改变签名及实际长度。`sign-01-7`：三组 ICCS 扩展改为固定 SM3-counter XOF，改变公私钥、签名及实际长度。保留原种子、消息及公私钥长度；原摘要长度不变。 |
 | `ngcc/aigis-enc-plus/KAT_KEM_Aigis-enc{1,2,3}.txt` | `kem-01-3`：ICCS 矩阵扩展从外部 DRNG 改为固定 SM3-counter XOF，公私钥、密文及共享密钥改变；种子和长度不变，SHAKE 生产路径不变。 |
