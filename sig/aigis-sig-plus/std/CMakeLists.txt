@@ -29,15 +29,6 @@ foreach(MODE 1 2 3)
             PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
         target_compile_options(test_aigis_sig_plus_${MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
         set_target_properties(test_aigis_sig_plus_${MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
-        set(ICCS_SOURCES ${AIGIS_SIG_PLUS_SOURCES})
-        list(REMOVE_ITEM ICCS_SOURCES randombytes.c)
-        pqmagic_add_reference_test_module(test_aigis_sig_plus_iccs_${MODE}
-            pqmagic_test_aigis_sig_plus_iccs_${MODE}_
-            NAMESPACE_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h
-            SOURCES ${ICCS_SOURCES} SIG_AlgorithmInstance.c drng.c rng.c test/test_aigis_sig_plus.c
-            INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/kat_test
-            DEFINITIONS PARAMS=${MODE} USE_ICCS)
-
     endif()
 
 

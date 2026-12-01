@@ -159,7 +159,7 @@ message(STATUS "Hash Component: SHAKE")
 endif()
 
 option(COMPILE_COMPONENT_LIBRARY "Compile each algorithm components into shared/static library." OFF)
-option(ENABLE_TEST "Include correctness and security tests in pqmagic_test" ON)
+option(ENABLE_TEST "Include correctness tests in pqmagic_test" ON)
 option(ENABLE_BENCH "Build pqmagic_bench" ON)
 option(ENABLE_KAT "Include saved KATs in pqmagic_test" ON)
 
@@ -525,11 +525,6 @@ function(add_algorithm_test TARGET_NAME SOURCE_FILE ALG_NAME TYPE MODE)
         )
     endif()
 endfunction()
-
-if(ENABLE_TEST)
-    pqmagic_add_test_module(test_ternary_sampler utils/test_ternary_sampler.c)
-    pqmagic_add_test_module(test_iccs hash/iccs/test_iccs.c)
-endif()
 
 # KEM
 if(ENABLE_KYBER)

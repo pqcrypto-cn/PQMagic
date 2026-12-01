@@ -1,6 +1,7 @@
 #include "cli.h"
 #include <ctype.h>
 #include <errno.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -24,7 +25,8 @@ typedef struct {
     char algorithm[128], parameter[128];
     const char *kind, *test_case;
     size_t iterations;
-    int list;
+    double duration;
+    int list, duration_set;
 } Options;
 typedef struct { const char *family, *parameter; } Name;
 
@@ -47,12 +49,13 @@ static void help(void)
 #ifdef PQMAGIC_CLI_test
     puts("Usage: pqmagic_test [--alg NAME] [--param NAME] [--kind TYPE]\n"
          "  --list          List enabled algorithms and parameters\n"
-         "  --kind TYPE     all | kat | correctness | security | compatibility\n"
+         "  --kind TYPE     all | kat | correctness\n"
          "  --vectors DIR   Test-vector directory");
 #else
-    puts("Usage: pqmagic_bench [--alg NAME] [--param NAME] [--iterations N]\n"
+    puts("Usage: pqmagic_bench [--alg NAME] [--param NAME] [--duration SECONDS | --iterations N]\n"
          "  --list          List enabled algorithms and parameters\n"
-         "  --iterations N  Timed operations per measurement (default: 10)");
+         "  --duration SEC  Seconds per operation (default: 3; decimals allowed)\n"
+         "  --iterations N  Use a fixed operation count instead");
 #endif
     puts("  --help          Show this help");
 }
@@ -62,7 +65,7 @@ static int parse(int argc, char **argv, Options *options)
     int i;
     strcpy(options->algorithm, "all");
     options->kind = "all";
-    options->iterations = 10;
+    options->duration = 3.0;
     for (i = 1; i < argc; ++i) {
         const char *flag = argv[i], *value;
         if (!strcmp(flag, "--list")) { options->list = 1; continue; }
@@ -72,8 +75,8 @@ static int parse(int argc, char **argv, Options *options)
         else if (!strcmp(flag, "--param")) { if (normalize(options->parameter, value)) return -1; }
 #ifdef PQMAGIC_CLI_test
         else if (!strcmp(flag, "--kind")) {
-            CLI_CHECK(!strcmp(value, "all") || !strcmp(value, "kat") || !strcmp(value, "correctness") ||
-                      !strcmp(value, "security") || !strcmp(value, "compatibility"), "unknown test kind: %s", value);
+            CLI_CHECK(!strcmp(value, "all") || !strcmp(value, "kat") || !strcmp(value, "correctness"),
+                      "unknown test kind: %s", value);
             options->kind = value;
         } else if (!strcmp(flag, "--case")) options->test_case = value;
         else if (!strcmp(flag, "--vectors")) {
@@ -94,11 +97,22 @@ static int parse(int argc, char **argv, Options *options)
         else if (!strcmp(flag, "--iterations")) {
             char *end;
             unsigned long count;
+            CLI_CHECK(!options->duration_set, "--duration and --iterations cannot be combined");
             CLI_CHECK(*value && strspn(value, "0123456789") == strlen(value), "iterations must be a positive integer");
             errno = 0;
             count = strtoul(value, &end, 10);
             CLI_CHECK(!errno && !*end && count > 0 && count <= 1000000, "iterations must be between 1 and 1000000");
             options->iterations = (size_t)count;
+        } else if (!strcmp(flag, "--duration")) {
+            char *end;
+            double seconds;
+            CLI_CHECK(!options->iterations, "--duration and --iterations cannot be combined");
+            errno = 0;
+            seconds = strtod(value, &end);
+            CLI_CHECK(!errno && end != value && !*end && isfinite(seconds) && seconds > 0,
+                      "duration must be a positive finite number of seconds");
+            options->duration = seconds;
+            options->duration_set = 1;
         }
 #endif
         else return cli_fail("unknown option: %s", flag);
@@ -200,7 +214,7 @@ static int test_main(const Options *options, Algorithm *enabled, size_t algorith
     Name names[CLI_MAX_TESTS];
     const TestCase *native;
     size_t count, name_count = 0, i, j, passed = 0, failed = 0, selected = 0;
-    const char *kinds[] = {"correctness", "kat", "compatibility", "security"};
+    const char *kinds[] = {"correctness", "kat"};
     double start = cli_time();
     native = cli_native_tests(&count);
     CLI_CHECK(count <= CLI_MAX_TESTS, "too many tests");
@@ -225,23 +239,23 @@ static int test_main(const Options *options, Algorithm *enabled, size_t algorith
         if (matches(options, cases[i].family, cases[i].parameter) &&
             (!strcmp(options->kind, "all") || !strcmp(options->kind, cases[i].kind))) ++selected;
     CLI_CHECK(selected, "no matching tests; use --list");
-    printf("PQMagic tests\n%-18s%-13s%-13s%-13s%-13sRESULT\n", "ALGORITHM", "CORRECT", "KAT", "COMPAT", "SECURITY");
+    printf("PQMagic tests\n%-18s%-13s%-13sRESULT\n", "ALGORITHM", "CORRECT", "KAT");
     for (i = 0; i < name_count; ++i) {
-        size_t totals[4] = {0}, successes[4] = {0}, family_failures = 0, family_total = 0;
+        size_t totals[2] = {0}, successes[2] = {0}, family_failures = 0, family_total = 0;
         if (i && !strcmp(names[i].family, names[i - 1].family)) continue;
         for (j = 0; j < count; ++j) {
             size_t kind;
             if (strcmp(cases[j].family, names[i].family) || !matches(options, cases[j].family, cases[j].parameter) ||
                 (strcmp(options->kind, "all") && strcmp(options->kind, cases[j].kind))) continue;
-            for (kind = 0; kind < 4 && strcmp(kinds[kind], cases[j].kind); ++kind) {}
-            CLI_CHECK(kind < 4, "unknown test category");
+            for (kind = 0; kind < 2 && strcmp(kinds[kind], cases[j].kind); ++kind) {}
+            CLI_CHECK(kind < 2, "unknown test category");
             ++totals[kind]; ++family_total;
             if (run_captured(&cases[j]) == 0) { ++successes[kind]; ++passed; }
             else { ++failed; ++family_failures; fprintf(stderr, "  %s: %s\n", cases[j].id, cli_error); }
         }
         if (!family_total) continue;
         printf("%-18s", names[i].family);
-        for (j = 0; j < 4; ++j) {
+        for (j = 0; j < 2; ++j) {
             char cell[32];
             if (totals[j]) snprintf(cell, sizeof(cell), "%zu/%zu", successes[j], totals[j]);
             else strcpy(cell, "-");
@@ -264,19 +278,25 @@ static int bench_main(const Options *options, Algorithm *enabled, size_t count)
     }
     if (options->list) return print_list(names, name_count, options);
     CLI_CHECK(selected, "no matching algorithms; use --list");
-    printf("PQMagic benchmark | %zu iterations | 32-byte messages\n", options->iterations);
-    printf("%-18s%-27s%-14s%14s%14s\n", "ALGORITHM", "PARAMETER", "OPERATION", "us/op", "ops/s");
+    if (options->iterations) printf("PQMagic benchmark | %zu iterations/operation", options->iterations);
+    else printf("PQMagic benchmark | %g s/operation", options->duration);
+    printf(" | 32-byte messages | cycles: %s\n", cli_cycle_source);
+    printf("%-18s%-27s%-14s%12s%14s%14s%16s\n", "ALGORITHM", "PARAMETER", "OPERATION", "ITERATIONS", "us/op", "ops/s", "cycles/op");
     for (i = 0; i < count; ++i) {
         Measurement rows[4];
         size_t row, rows_count;
         if (!matches(options, enabled[i].family, enabled[i].parameter)) continue;
-        if (cli_benchmark(&enabled[i], options->iterations, rows, &rows_count)) {
+        if (cli_benchmark(&enabled[i], options->iterations, options->duration, rows, &rows_count)) {
             fprintf(stderr, "FAIL %s %s: %s\n", enabled[i].family, enabled[i].parameter, cli_error); ++failed;
         } else {
-            for (row = 0; row < rows_count; ++row)
-                printf("%-18s%-27s%-14s%14.3f%14.1f\n", row ? "" : enabled[i].family,
-                       row ? "" : enabled[i].parameter, rows[row].operation, rows[row].microseconds,
-                       rows[row].microseconds > 0 ? 1e6 / rows[row].microseconds : 0);
+            for (row = 0; row < rows_count; ++row) {
+                char cycles[32];
+                if (rows[row].cycles >= 0) snprintf(cycles, sizeof(cycles), "%.1f", rows[row].cycles);
+                else strcpy(cycles, "N/A");
+                printf("%-18s%-27s%-14s%12zu%14.3f%14.1f%16s\n", row ? "" : enabled[i].family,
+                       row ? "" : enabled[i].parameter, rows[row].operation, rows[row].iterations, rows[row].microseconds,
+                       rows[row].microseconds > 0 ? 1e6 / rows[row].microseconds : 0, cycles);
+            }
             ++passed;
         }
         cli_release(); fflush(stdout);

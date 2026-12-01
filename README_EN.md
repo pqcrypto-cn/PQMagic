@@ -62,12 +62,24 @@ cmake --build build-cli -j
 ./build-cli/pqmagic_bench
 ```
 
-The build produces two executables alongside the shared and static libraries. `pqmagic_test` includes correctness, KAT, security and compatibility checks, with detailed diagnostics only on failure. `pqmagic_bench` reports `us/op` and `ops/s`, using 10 timed operations by default and 32-byte signature messages.
+The build produces two executables alongside the shared and static libraries. `pqmagic_test` runs correctness tests and KATs by default, shown in the `CORRECT` and `KAT` columns. Use `--kind correctness` or `--kind kat` to run either category separately; detailed diagnostics appear only on failure. `pqmagic_bench` reports the measured operation count, average `us/op` and throughput `ops/s`. By default, each operation of each parameter set is measured for at least 3 seconds, using 32-byte signature messages. One warmup operation is excluded from the result. Timing stops after the current batch completes, so a slow operation can exceed the requested duration.
+
+Use `--duration` to set seconds per operation, including fractional seconds, or `--iterations` for a fixed count; the options are mutually exclusive. For example, ML-KEM measures keygen, encaps and decaps for 3 seconds each by default: about 9 seconds per parameter set, plus warmup.
+
+`cycles/op` divides the counter delta by the measured operation count, excluding warmup. The first line identifies the counter source. Unavailable counters display `N/A`; cycles are never estimated from nominal CPU frequency.
+
+| Source | Measurement |
+| --- | --- |
+| `TSC` | x86, including Intel Macs: direct `LFENCE; RDTSC; LFENCE`. Reports reference cycles rather than core cycles at the current turbo frequency. See the [Intel instruction manual](https://cdrdv2-public.intel.com/774492/325383-sdm-vol-2abcd.pdf). |
+| `PMU` | Apple Silicon: accumulated process CPU cycles from `proc_pid_rusage`, including user and kernel execution. This avoids unavailable direct PMU access and differences between per-core counters. See [Apple Recount](https://github.com/apple-oss-distributions/xnu/blob/main/doc/observability/recount.md). |
+| `perf` | Other Linux architectures: current-thread user-space CPU cycles from `perf_event_open`, subject to hardware-counter permissions. See the [Linux interface documentation](https://man7.org/linux/man-pages/man2/perf_event_open.2.html). |
+
+These sources have different accounting scopes; compare results using the same source.
 
 ```sh
 ./build-cli/pqmagic_test --alg ml-kem
 ./build-cli/pqmagic_test --alg ml-kem --param 768 --kind kat
-./build-cli/pqmagic_bench --alg ml-kem --param 768 --iterations 100
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --duration 5
 ./build-cli/pqmagic_test --list
 ./build-cli/pqmagic_test --alg slh-dsa --list
 ```
@@ -78,7 +90,7 @@ Algorithm names are case-insensitive; both `aigis-sig+` and `aigis-sig-plus` wor
 
 To install, set `-DCMAKE_INSTALL_PREFIX=/path/to/install` when first configuring a new build directory, then run `cmake --install build-cli`. Programs go in `bin/`, libraries in `lib/`, headers in `include/`, and vectors in `share/pqmagic/test_vectors/`. Neither program needs Python at runtime. Use `pqmagic_test --vectors DIR` to select another vector location.
 
-KAT files are grouped by algorithm under `test_vectors/`, with hash and parameter in the filename, such as `ml-kem/sm3-768.txt` and `ml-kem/fips202-768.txt`. NGCC submissions stay under `ngcc/`. See the [KAT guide](test_vectors/README.md) for filenames and sources. Additional regression data lives in `tests/regression/` and is counted separately from KATs.
+KAT files are grouped by algorithm under `test_vectors/`, with hash and parameter in the filename, such as `ml-kem/sm3-768.txt` and `ml-kem/fips202-768.txt`. Current NGCC vectors stay under `ngcc/`. SM3 / robust variants of SLH-DSA and SPHINCS-A use PQMagic-generated `pqmagic-<parameter>.txt` files, included in the KAT results. Each file identifies the source commit and expected-output format. The [KAT guide](test_vectors/README.md) documents sources and revisions.
 
 - Select hash function
 

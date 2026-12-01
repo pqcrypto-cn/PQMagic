@@ -1,0 +1,23 @@
+# PQMagic-generated KAT; not an official submission vector.
+# Algorithm: sphincs-a sm3-128s-robust
+# Source commit: 42f5b6e6fe7e4951ffc9437ecd77c9a5af93ff08
+# Generated from an isolated source archive with deterministic random bytes.
+# Core API; expected keys and signatures are stored as SHA-256 digests.
+
+count = 0
+seed = 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f
+randomness = 000102030405060708090a0b0c0d0e0f
+msg =
+pk_sha256 = c460bc7999886d8468bbafede648bb0a23d6df2ccd57589e84c6286d253fd206
+sk_sha256 = 48d5aed019dec07fefa711058918c7ec8a5fa576133468f7900a64120896dfde
+sig_len = 6880
+sig_sha256 = a9af19afb7874db30c8bce564b7b12956b64b8edbb1bd8dd137083d1d8f04851
+
+count = 1
+seed = 1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e
+randomness = 898a8b8c8d8e8f909192939495969798
+msg = 50514d61676963207072652d66697820636f6d7061746962696c69747900ff
+pk_sha256 = 0e8e72b346640be9b16566a4feac6a398da8a2facd4e182e6fc66e1bdf113cbc
+sk_sha256 = 6e116d625acc9c3f9c780865454d8609817d303bed7a5aeae9e1ccecfe0b4245
+sig_len = 6880
+sig_sha256 = 236bc2bb608be9967bbaa720c9d7c8b899faeefaef9ee88a8cd065b596f3b187

@@ -60,23 +60,35 @@ cmake --build build-cli -j
 ./build-cli/pqmagic_bench
 ```
 
-只生成两个可执行程序，动态库和静态库照常生成。`pqmagic_test` 默认包含正确性、KAT、安全回归和兼容性检查；仅失败时展开诊断。`pqmagic_bench` 统一输出 `us/op` 与 `ops/s`，默认每项计时 10 次，签名消息为 32 字节。
+只生成两个可执行程序，动态库和静态库照常生成。`pqmagic_test` 默认运行正确性和 KAT，分别显示在 `CORRECT`、`KAT` 两列；仅失败时展开诊断。可用 `--kind correctness` 或 `--kind kat` 单独运行。`pqmagic_bench` 显示实际测量次数、平均耗时 `us/op` 与吞吐量 `ops/s`，默认对每个参数的每项操作计时至少 3 秒，签名消息为 32 字节。每项先预热一次，不计入结果；达到时长后完成当前批次再停止，单次操作较慢时会超过指定时长。
+
+`--duration` 指定每项操作的秒数，支持小数；`--iterations` 则使用固定次数，两者不能同时指定。例如 ML-KEM 的 keygen、encaps、decaps 默认各计时 3 秒，每个参数合计约 9 秒，另加预热时间。
+
+`cycles/op` 为测量区间的计数器增量除以实际次数，与耗时使用同一组操作，排除预热。首行标明计数来源；不可用时显示 `N/A`，不按 CPU 标称频率估算。
+
+| 来源 | 计数方式 |
+| --- | --- |
+| `TSC` | x86（含 Intel Mac）：直接执行 `LFENCE; RDTSC; LFENCE`，报告 TSC 参考周期，不等同于随睿频变化的核心周期。见 [Intel 指令手册](https://cdrdv2-public.intel.com/774492/325383-sdm-vol-2abcd.pdf)。 |
+| `PMU` | Apple Silicon：通过 `proc_pid_rusage` 读取进程累计 CPU 周期，包含用户态和内核态；避免未开放的直接 PMU 读取及跨核寄存器差值。见 [Apple Recount](https://github.com/apple-oss-distributions/xnu/blob/main/doc/observability/recount.md)。 |
+| `perf` | 其他 Linux 架构：通过 `perf_event_open` 读取当前线程的用户态 CPU 周期；要求系统允许使用硬件计数器。见 [Linux 接口说明](https://man7.org/linux/man-pages/man2/perf_event_open.2.html)。 |
+
+不同计数来源的统计范围不同，比较结果时应使用相同来源。
 
 ```sh
 ./build-cli/pqmagic_test --alg ml-kem
 ./build-cli/pqmagic_test --alg ml-kem --param 768 --kind kat
-./build-cli/pqmagic_bench --alg ml-kem --param 768 --iterations 100
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --duration 5
 ./build-cli/pqmagic_test --list
 ./build-cli/pqmagic_test --alg slh-dsa --list
 ```
 
 算法名不区分大小写，`aigis-sig+` 和 `aigis-sig-plus` 均可。两个程序的 `--list` 都会直接列出已编入的算法及其完整参数名称，例如 `ml-kem` 对应 `512, 768, 1024`；长列表自动换行。配合 `--alg` 只查看指定算法的参数，列出的名称可直接传给 `--param`。裁剪构建只列出实际启用的参数。未知选项或没有匹配项返回非零状态；测试失败也返回非零状态。
 
-`ENABLE_TEST` 控制正确性/安全回归，`ENABLE_KAT` 控制向量检查，`ENABLE_BENCH` 控制性能程序，默认均开启。三项均关闭时仅构建库，无需 Python、OpenSSL 或 zlib 测试依赖。
+`ENABLE_TEST` 控制正确性测试，`ENABLE_KAT` 控制向量检查，`ENABLE_BENCH` 控制性能程序，默认均开启。三项均关闭时仅构建库，无需 Python、OpenSSL 或 zlib 测试依赖。
 
 需要安装时，在首次配置新构建目录时添加 `-DCMAKE_INSTALL_PREFIX=/path/to/install`，然后执行 `cmake --install build-cli`。程序位于安装目录的 `bin/`，库和头文件位于 `lib/`、`include/`，向量位于 `share/pqmagic/test_vectors/`。运行两个程序均不需要 Python；移动向量后可用 `pqmagic_test --vectors DIR` 指定位置。
 
-KAT 按算法放在 `test_vectors/`，文件名区分哈希与参数，例如 `ml-kem/sm3-768.txt`、`ml-kem/fips202-768.txt`；NGCC 原提交统一放在 `ngcc/`。详见 [KAT 说明](test_vectors/README.md)。额外回归数据位于 `tests/regression/`，不计入 KAT 通过数。
+KAT 按算法放在 `test_vectors/`，文件名区分哈希与参数，例如 `ml-kem/sm3-768.txt`、`ml-kem/fips202-768.txt`；NGCC 当前向量放在 `ngcc/`。SLH-DSA、SPHINCS-A 的 SM3 / robust 变体使用 PQMagic 自生成的 `pqmagic-<参数>.txt`，统一计入 KAT，文件内注明生成版本和预期输出格式。来源与修订原因见 [KAT 说明](test_vectors/README.md)。
 
 - 切换底层 Hash 函数
 

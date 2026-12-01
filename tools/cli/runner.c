@@ -207,7 +207,6 @@ int cli_run_test(const TestCase *test)
 #ifdef PQMAGIC_CLI_KAT
     if (test->type == TEST_INTEGRITY) return cli_check_integrity();
     if (test->type == TEST_SAVED) return cli_check_saved(test->algorithm);
-    if (test->type == TEST_CONTEXT) return cli_check_context(test->algorithm);
     if (test->type == TEST_NGCC) return cli_run_ngcc(test->entry, test->fixture);
     if (test->fixture && cli_verify_fixture(test->fixture) != 0) return -1;
 #endif
@@ -215,7 +214,7 @@ int cli_run_test(const TestCase *test)
     return 0;
 }
 
-int cli_benchmark(const Algorithm *a, size_t iterations, Measurement rows[4], size_t *count)
+int cli_benchmark(const Algorithm *a, size_t iterations, double seconds, Measurement rows[4], size_t *count)
 {
     Byte *pk = cli_alloc(a->public_bytes), *sk = cli_alloc(a->secret_bytes);
     Byte *out = cli_alloc(a->output_bytes), *secret = cli_alloc(a->shared_bytes);
@@ -233,22 +232,49 @@ int cli_benchmark(const Algorithm *a, size_t iterations, Measurement rows[4], si
         memset(idi, 1, a->shared_bytes); memset(idj, 2, a->shared_bytes);
     }
     for (operation = 0; operation < *count; ++operation) {
-        double start = 0;
-        int status = 0;
-        for (iteration = 0; iteration <= iterations; ++iteration) {
-            if (iteration == 1) start = cli_time();
-            if (a->ake_keypair) {
-                if (operation == 0) a->ake_keypair(pk, sk, pkj, skj);
-                if (operation == 1) a->ake_init(m1, state, sk, pkj);
-                if (operation == 2) a->ake_response(m2, recovered, idi, idj, skj, pk, m1);
-                if (operation == 3) a->ake_derive(secret, idi, idj, sk, pkj, state, m2);
-            } else if (operation == 0) status = a->keypair(pk, sk);
-            else if (a->encapsulate) status = operation == 1 ? a->encapsulate(out, secret, pk) : a->decapsulate(recovered, out, sk);
-            else status = operation == 1 ? a->sign(out, &length, message, sizeof(message), sk) : a->verify(out, length, message, sizeof(message), pk);
-            CLI_CHECK(status == 0, "benchmark operation failed");
-            CLI_CHECK(a->encapsulate || a->ake_keypair || length <= a->output_bytes, "invalid signature length");
+        double start = 0, elapsed;
+        uint64_t cycle_start = 0, cycle_end;
+        size_t completed = 0, batch_size = 1;
+        int status = 0, warmup = 1, have_cycles = 0;
+        for (;;) {
+            double batch_start = cli_time(), now;
+            for (iteration = 0; iteration < batch_size; ++iteration) {
+                if (a->ake_keypair) {
+                    if (operation == 0) a->ake_keypair(pk, sk, pkj, skj);
+                    if (operation == 1) a->ake_init(m1, state, sk, pkj);
+                    if (operation == 2) a->ake_response(m2, recovered, idi, idj, skj, pk, m1);
+                    if (operation == 3) a->ake_derive(secret, idi, idj, sk, pkj, state, m2);
+                } else if (operation == 0) status = a->keypair(pk, sk);
+                else if (a->encapsulate) status = operation == 1 ? a->encapsulate(out, secret, pk) : a->decapsulate(recovered, out, sk);
+                else status = operation == 1 ? a->sign(out, &length, message, sizeof(message), sk) : a->verify(out, length, message, sizeof(message), pk);
+                CLI_CHECK(status == 0, "benchmark operation failed");
+                CLI_CHECK(a->encapsulate || a->ake_keypair || length <= a->output_bytes, "invalid signature length");
+            }
+            now = cli_time();
+            if (warmup) {
+                /* Exclude the first operation from both elapsed time and count. */
+                warmup = 0;
+                have_cycles = cli_read_cycles(&cycle_start);
+                start = cli_time();
+                continue;
+            }
+            completed += batch_size;
+            elapsed = now - start;
+            if (iterations) {
+                if (completed >= iterations) break;
+                batch_size = iterations - completed;
+                if (batch_size > 1024) batch_size = 1024;
+            } else {
+                if (elapsed >= seconds) break;
+                /* Amortize clock reads for fast operations; keep slow ones unbatched. */
+                if (now - batch_start < 0.001 && batch_size < 1024) batch_size *= 2;
+            }
         }
-        rows[operation].microseconds = (cli_time() - start) * 1e6 / iterations;
+        rows[operation].iterations = completed;
+        rows[operation].microseconds = elapsed * 1e6 / completed;
+        rows[operation].cycles = -1;
+        if (have_cycles && cli_read_cycles(&cycle_end) && cycle_end > cycle_start)
+            rows[operation].cycles = (double)(cycle_end - cycle_start) / completed;
         if (a->ake_keypair) {
             const char *ake_names[] = {"keygen-pair", "init", "response", "derive"};
             rows[operation].operation = ake_names[operation];

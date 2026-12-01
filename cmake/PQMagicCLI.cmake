@@ -52,8 +52,6 @@ function(pqmagic_finish_cli)
         "${CLI_DIR}/generate_registry.py")
     if(ENABLE_KAT)
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-            "${CMAKE_SOURCE_DIR}/tests/regression/hash-signatures.json"
-            "${CMAKE_SOURCE_DIR}/tests/regression/SHA256SUMS"
             "${CMAKE_SOURCE_DIR}/test_vectors/ngcc/manifest.tsv")
     endif()
 
@@ -62,7 +60,7 @@ function(pqmagic_finish_cli)
     foreach(PROGRAM test bench)
         if((PROGRAM STREQUAL "test" AND (ENABLE_TEST OR ENABLE_KAT)) OR
            (PROGRAM STREQUAL "bench" AND ENABLE_BENCH))
-            add_executable(pqmagic_${PROGRAM} "${CLI_DIR}/main.c" "${CLI_DIR}/runner.c"
+            add_executable(pqmagic_${PROGRAM} "${CLI_DIR}/main.c" "${CLI_DIR}/runner.c" "${CLI_DIR}/cycles.c"
                 $<TARGET_OBJECTS:pqmagic_cli_algorithms>)
             target_include_directories(pqmagic_${PROGRAM} PRIVATE "${CLI_DIR}")
             target_link_libraries(pqmagic_${PROGRAM} PRIVATE pqmagic_static_target)
@@ -87,7 +85,7 @@ function(pqmagic_finish_cli)
                 randombytes_init=pqcli_drbg_init)
             target_link_libraries(pqmagic_test_drbg PRIVATE OpenSSL::Crypto)
             target_sources(pqmagic_test PRIVATE "${CLI_DIR}/saved_kat.c"
-                "${CMAKE_SOURCE_DIR}/tests/kat_randombytes.c" "${GENERATED}/baselines.c"
+                "${CMAKE_SOURCE_DIR}/tests/kat_randombytes.c"
                 $<TARGET_OBJECTS:pqmagic_test_system_rng> $<TARGET_OBJECTS:pqmagic_test_drbg>)
             target_compile_definitions(pqmagic_test PRIVATE PQMAGIC_CLI_KAT=1 PQMAGIC_KAT_SYSTEM_FALLBACK=1)
             target_link_libraries(pqmagic_test PRIVATE OpenSSL::Crypto ZLIB::ZLIB)

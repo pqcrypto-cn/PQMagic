@@ -1,0 +1,23 @@
+# PQMagic-generated KAT; not an official submission vector.
+# Algorithm: slh-dsa sm3-128f-robust
+# Source commit: 42f5b6e6fe7e4951ffc9437ecd77c9a5af93ff08
+# Generated from an isolated source archive with deterministic random bytes.
+# Core API; expected keys and signatures are stored as SHA-256 digests.
+
+count = 0
+seed = 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f
+randomness = 000102030405060708090a0b0c0d0e0f
+msg =
+pk_sha256 = 080ee3e93dbec30b6c25ef163fff4e0d8cc54a7ba0df16cdd136e7f69e612c34
+sk_sha256 = bd4cef9e7ae0525d1d246f439fdd6f999692a0147d5f4cdd123228b21e42feb6
+sig_len = 17088
+sig_sha256 = 5d4291608de4a76b178625d51ba9faabba9fa427ca1c6988bc16a60797980aec
+
+count = 1
+seed = 1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e
+randomness = 898a8b8c8d8e8f909192939495969798
+msg = 50514d61676963207072652d66697820636f6d7061746962696c69747900ff
+pk_sha256 = d38a51c8fbf27fd9c9ee0e215b85114b6cb866db7f3f75aadc8b5a517aef29f5
+sk_sha256 = 97597446ffeb2d255abc0350a4ba39ca39caf12ec1c39fd6d8a28d37eec3274f
+sig_len = 17088
+sig_sha256 = 43dcdda67ed1b6fe1ad8de1cf8640e8159a2e46067129b2fc93b74f57b8b9e7b

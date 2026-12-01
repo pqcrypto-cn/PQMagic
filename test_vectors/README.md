@@ -14,6 +14,7 @@ ml-kem/
 | `<算法>/fips202-<参数>.txt` | SHA3 / SHAKE 版本 |
 | `slh-dsa/{keygen,siggen,sigver}.txt.gz` | SLH-DSA 密钥生成、签名、验签；每个文件包含 SHA2 / SHAKE simple 全部 12 个参数 |
 | `sphincs-a/<参数>.rsp.gz` | 如 `shake-128f-simple.rsp.gz`，覆盖 SHA2 / SHAKE simple 全部 12 个参数 |
+| `slh-dsa/pqmagic-<参数>.txt`、`sphincs-a/pqmagic-<参数>.txt` | PQMagic 自生成 KAT，覆盖 SM3 / robust 变体；每个参数一个文件 |
 | `ngcc/<算法>/` | NGCC 算法的当前 KAT，保留原文件名；修订项见下文，参数对应 `--list` |
 
 前两行适用于 `ml-kem`、`kyber`、`aigis-enc`、`ml-dsa`、`dilithium`、`aigis-sig`。程序按构建选项自动读取 SM3 或 FIPS202 文件。NGCC 包含 `aigis-enc-plus`、`aigis-sig-plus`、`nev`、`nev-ake`、`resolved-alpha`、`qimen-pike`，使用各自提交的哈希配置。
@@ -33,9 +34,9 @@ ml-kem/
 - SLH-DSA：OpenSSL 3.5.9 收录的 NIST ACVP FIPS 205 v53；原文件名为 `evppkey_slh_dsa_{keygen,siggen,sigver}.txt`，许可证见 `slh-dsa/LICENSE.txt`。
 - SPHINCS-A：[NIST SPHINCS-ALPHA 提交包](https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/round-1/submission-pkg/SPHINCS-ALPHA-submission.zip) 的 `KAT/sphincs-a-<哈希>-<参数>/PQCsignKAT_*.rsp`。
 
-SLH-DSA 的外部 ACVP 用例直接把原消息、context 传给公开接口，内部用例使用 `_internal`；测试侧不再代替公开接口添加前缀。SPHINCS-A 原提交没有 context 封装，其原始 KAT 使用 `_internal` 核对，新增封装由 context 测试验证。
+SLH-DSA 的外部 ACVP 用例直接把原消息、context 传给公开接口，内部用例使用 `_internal`；测试侧不再代替公开接口添加前缀。SPHINCS-A 原提交没有 context 封装，其原始 KAT 使用 `_internal` 核对。
 
-SLH-DSA、SPHINCS-A 的 SM3 / robust 变体尚未找到原始 KAT，其核心回归数据放在 [tests/regression/](../tests/regression/README.md)。全部 56 个变体都有公开 context 接口检查，显示在 `SECURITY` 列。
+`pqmagic-*.txt` 为 PQMagic 自生成 KAT，来自提交 `42f5b6e6fe7e4951ffc9437ecd77c9a5af93ff08` 的独立构建，使用固定随机输入。共 32 个参数集、64 条向量，每套包含空消息和非空消息；保存种子、消息、签名长度及公私钥和签名的 SHA-256 预期值，核对 `_internal` 核心接口。文件头注明来源，不代表官方测试向量。测试时只读取并核对已保存答案，不重新生成预期值。
 
 ## NGCC 向量修订
 

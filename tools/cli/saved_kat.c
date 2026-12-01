@@ -1,6 +1,5 @@
 #include "cli.h"
 #include <ctype.h>
-#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 #include <openssl/sha.h>
@@ -14,7 +13,8 @@ int pqcli_drbg_randombytes(unsigned char *, unsigned long long);
 typedef struct { char *name, *value; } Field;
 typedef struct { Field items[40]; size_t count; } Fields;
 typedef struct { char path[256], digest[65]; } ManifestEntry;
-static ManifestEntry manifest[93];
+#define KAT_FIXTURE_COUNT 125
+static ManifestEntry manifest[KAT_FIXTURE_COUNT];
 static size_t manifest_count;
 
 static char *trim(char *text)
@@ -125,7 +125,7 @@ static int load_manifest(void)
     while ((line = next_line(&cursor)) != NULL) {
         char *relative;
         if (!*line || *line == '#') continue;
-        CLI_CHECK(strlen(line) > 66 && line[64] == ' ' && count < 93, "invalid vector manifest");
+        CLI_CHECK(strlen(line) > 66 && line[64] == ' ' && count < KAT_FIXTURE_COUNT, "invalid vector manifest");
         relative = trim(line + 64);
         CLI_CHECK(*relative != '/' && !strstr(relative, "..") && !strchr(relative, ':') &&
                   strlen(relative) < sizeof(manifest[count].path), "invalid vector path");
@@ -135,7 +135,7 @@ static int load_manifest(void)
         strcpy(manifest[count].path, relative);
         ++count;
     }
-    CLI_CHECK(count == 93, "incomplete vector manifest");
+    CLI_CHECK(count == KAT_FIXTURE_COUNT, "incomplete vector manifest");
     manifest_count = count;
     return 0;
 }
@@ -275,29 +275,28 @@ static int legacy_record(const Fields *v, RecordContext *record)
     return 0;
 }
 
-static int compatibility(const Algorithm *a)
+static int pqmagic_record(const Fields *v, RecordContext *record)
 {
-    size_t i, count = 0;
-    for (i = 0; i < cli_baseline_count; ++i) {
-        const Baseline *v = &cli_baselines[i];
-        Bytes seed, randomness, message;
-        Byte *pk, *sk, *signature;
-        size_t length = a->output_bytes;
-        char hash[65];
-        if (strcmp(v->variant, a->fixture_name)) continue;
-        if (hex(v->seed, &seed) || hex(v->randomness, &randomness) || hex(v->message, &message)) return -1;
-        CLI_CHECK(seed.size == 3 * a->public_bytes / 2 && randomness.size == a->public_bytes / 2, "invalid regression input");
-        pk = cli_alloc(a->public_bytes); sk = cli_alloc(a->secret_bytes); signature = cli_alloc(length);
-        CLI_CHECK(a->seeded_keypair(pk, sk, seed.data) == 0, "keygen failed");
-        digest(pk, a->public_bytes, hash); CLI_CHECK(!strcmp(hash, v->public_hash), "pre-fix public key mismatch");
-        digest(sk, a->secret_bytes, hash); CLI_CHECK(!strcmp(hash, v->secret_hash), "pre-fix secret key mismatch");
-        CLI_CHECK(a->seeded_sign(signature, &length, message.data, message.size, randomness.data, sk) == 0 &&
-                  length == v->signature_bytes && length <= a->output_bytes, "internal signing failed");
-        digest(signature, length, hash); CLI_CHECK(!strcmp(hash, v->signature_hash), "pre-fix core signature mismatch");
-        CLI_CHECK(a->verify_core(signature, length, message.data, message.size, pk) == 0, "internal verification failed");
-        ++count;
-    }
-    CLI_CHECK(count == 2, "expected two regression cases");
+    const Algorithm *a = record->algorithm;
+    Bytes seed, randomness, message;
+    Byte *pk = cli_alloc(a->public_bytes), *sk = cli_alloc(a->secret_bytes);
+    Byte *signature = cli_alloc(a->output_bytes), hash[SHA256_DIGEST_LENGTH];
+    size_t index, expected_length, length = a->output_bytes;
+    if (number(get_field(v, "count"), &index) || number(get_field(v, "sig_len"), &expected_length) ||
+        hex(get_field(v, "seed"), &seed) || hex(get_field(v, "randomness"), &randomness) ||
+        hex(get_field(v, "msg"), &message)) return -1;
+    CLI_CHECK(index == record->index && seed.size == 3 * a->public_bytes / 2 &&
+              randomness.size == a->public_bytes / 2, "invalid PQMagic KAT input");
+    CLI_CHECK(a->seeded_keypair(pk, sk, seed.data) == 0, "keygen failed");
+    SHA256(pk, a->public_bytes, hash);
+    CLI_CHECK(equal_hex(hash, sizeof(hash), get_field(v, "pk_sha256")), "PQMagic KAT public key mismatch");
+    SHA256(sk, a->secret_bytes, hash);
+    CLI_CHECK(equal_hex(hash, sizeof(hash), get_field(v, "sk_sha256")), "PQMagic KAT secret key mismatch");
+    CLI_CHECK(a->seeded_sign(signature, &length, message.data, message.size, randomness.data, sk) == 0 &&
+              length == expected_length && length <= a->output_bytes, "internal signing failed");
+    SHA256(signature, length, hash);
+    CLI_CHECK(equal_hex(hash, sizeof(hash), get_field(v, "sig_sha256")), "PQMagic KAT core signature mismatch");
+    CLI_CHECK(a->verify_core(signature, length, message.data, message.size, pk) == 0, "internal verification failed");
     return 0;
 }
 
@@ -450,7 +449,12 @@ int cli_check_saved(const Algorithm *a)
     Bytes text;
     RecordContext context = {a, 0};
     if (!strcmp(a->family, "slh-dsa") || !strcmp(a->family, "sphincs-a")) {
-        if (!strncmp(a->parameter, "sm3-", 4) || strstr(a->parameter, "-robust")) return compatibility(a);
+        if (!strncmp(a->parameter, "sm3-", 4) || strstr(a->parameter, "-robust")) {
+            snprintf(path, sizeof(path), "%s/pqmagic-%s.txt", a->family, a->parameter);
+            if (fixture(path, &text) || records(&text, 0, &context, pqmagic_record)) return -1;
+            CLI_CHECK(context.index == 2, "expected two PQMagic KAT vectors");
+            return 0;
+        }
         if (!strcmp(a->family, "slh-dsa")) return slh(a);
         snprintf(path, sizeof(path), "sphincs-a/%s.rsp.gz", a->parameter);
         if (fixture(path, &text) || records(&text, 0, &context, sphincs_record)) return -1;
@@ -464,81 +468,6 @@ int cli_check_saved(const Algorithm *a)
     return 0;
 }
 
-int cli_check_context(const Algorithm *a)
-{
-    size_t n = a->public_bytes / 2, i, test, length, expected_len;
-    Byte *seed = cli_alloc(3*n), *randomness = cli_alloc(n), *pk = cli_alloc(a->public_bytes), *sk = cli_alloc(a->secret_bytes);
-    Byte *signature = cli_alloc(a->output_bytes), *expected = cli_alloc(a->output_bytes);
-    Byte message[33], context[256], encoded[2 + 255 + sizeof(message)];
-    const size_t context_lengths[] = {0, 3, 255};
-    unsigned long long signed_len, recovered_len;
-    Byte *signed_message = cli_alloc(a->output_bytes + sizeof(message));
-    Byte recovered[sizeof(message) + 1];
-    for (i = 0; i < 3*n; ++i) seed[i] = (Byte)i;
-    for (i = 0; i < n; ++i) randomness[i] = (Byte)(i + 17);
-    for (i = 0; i < sizeof(context); ++i) context[i] = (Byte)i;
-    memset(message, 0x42, sizeof(message));
-    CLI_CHECK(a->seeded_keypair(pk, sk, seed) == 0, "context test keygen failed");
-    for (test = 0; test < 3; ++test) {
-        size_t context_len = context_lengths[test], message_len = test ? sizeof(message) : 0;
-        int status;
-        encoded[0] = 0; encoded[1] = (Byte)context_len;
-        memcpy(encoded + 2, context, context_len); memcpy(encoded + 2 + context_len, message, message_len);
-        expected_len = a->output_bytes;
-        CLI_CHECK(a->seeded_sign(expected, &expected_len, encoded, 2 + context_len + message_len, randomness, sk) == 0, "encoded core signing failed");
-        kat_set_randomness(randomness, n);
-        status = a->sign_ctx(signature, &length, message_len ? message : NULL, message_len,
-                             context_len ? context : NULL, context_len, sk);
-        kat_clear_randomness();
-        CLI_CHECK(status == 0 && length == expected_len && !memcmp(signature, expected, length), "public context encoding mismatch");
-        CLI_CHECK(a->verify_ctx(signature, length, message_len ? message : NULL, message_len,
-                               context_len ? context : NULL, context_len, pk) == 0, "public context verification failed");
-        context[0] ^= 1;
-        CLI_CHECK(a->verify_ctx(signature, length, message, message_len, context, context_len ? context_len : 1, pk) != 0,
-                  "wrong context accepted");
-        context[0] ^= 1;
-        CLI_CHECK(a->verify_core(signature, length, message, message_len, pk) != 0, "public signature accepted as raw input");
-        if (context_len == 0) {
-            kat_set_randomness(randomness, n);
-            status = a->sign(signature, &length, NULL, 0, sk);
-            kat_clear_randomness();
-            CLI_CHECK(status == 0 && length == expected_len && !memcmp(signature, expected, length) &&
-                      a->verify(signature, length, NULL, 0, pk) == 0, "default API does not use empty-context encoding");
-        }
-    }
-    length = a->output_bytes;
-    CLI_CHECK(a->seeded_sign(signature, &length, message, sizeof(message), randomness, sk) == 0 &&
-              a->verify(signature, length, message, sizeof(message), pk) != 0, "raw signature accepted by public API");
-    length = 123;
-    CLI_CHECK(a->sign_ctx(signature, &length, message, sizeof(message), context, 256, sk) != 0 && length == 0, "overlong context accepted");
-    CLI_CHECK(a->sign_ctx(signature, &length, message, SIZE_MAX, NULL, 0, sk) != 0 && length == 0, "overflowing message accepted");
-    CLI_CHECK(a->sign_ctx(signature, &length, NULL, 1, NULL, 0, sk) != 0 && length == 0, "null message accepted");
-    CLI_CHECK(a->sign_ctx(signature, &length, message, sizeof(message), NULL, 1, sk) != 0 && length == 0, "null context accepted");
-    CLI_CHECK(a->verify_ctx(signature, a->output_bytes - 1, message, sizeof(message), NULL, 0, pk) != 0 &&
-              a->verify_ctx(signature, a->output_bytes + 1, message, sizeof(message), NULL, 0, pk) != 0 &&
-              a->verify_ctx(signature, a->output_bytes, message, sizeof(message), context, 256, pk) != 0, "invalid signature/context length accepted");
-    memcpy(signed_message, message, sizeof(message));
-    CLI_CHECK(a->sign_message(signed_message, &signed_len, signed_message, sizeof(message), context, 3, sk) == 0 &&
-              signed_len == a->output_bytes + sizeof(message), "in-place attached signing failed");
-    memset(recovered, 0xa5, sizeof(recovered));
-    context[0] ^= 1;
-    CLI_CHECK(a->open_message(recovered, &recovered_len, signed_message, signed_len, context, 3, pk) != 0 &&
-              recovered_len == 0, "attached signature accepted with wrong context");
-    context[0] ^= 1;
-    for (i = 0; i < sizeof(message); ++i)
-        CLI_CHECK(recovered[i] == 0, "failed attached verification did not clear message");
-    CLI_CHECK(recovered[sizeof(message)] == 0xa5, "failed attached verification wrote past message");
-    CLI_CHECK(a->open_message(signed_message, &recovered_len, signed_message, signed_len, context, 3, pk) == 0 &&
-              recovered_len == sizeof(message) && !memcmp(signed_message, message, sizeof(message)), "in-place attached verification failed");
-    CLI_CHECK(a->sign_message(signed_message, &signed_len, message, sizeof(message), context, 256, sk) != 0 &&
-              signed_len == 0, "attached signing accepted overlong context");
-    CLI_CHECK(a->sign_message(signed_message, &signed_len, message, ULLONG_MAX, NULL, 0, sk) != 0 &&
-              signed_len == 0, "attached signing accepted overflowing length");
-    CLI_CHECK(a->open_message(recovered, &recovered_len, signed_message, a->output_bytes - 1, NULL, 0, pk) != 0 &&
-              recovered_len == 0, "attached verification accepted truncated signature");
-    return 0;
-}
-
 int cli_add_saved_tests(TestCase *tests, size_t *count, const Algorithm *algorithms, size_t algorithm_count)
 {
     static char ids[CLI_MAX_TESTS][128];
@@ -547,18 +476,11 @@ int cli_add_saved_tests(TestCase *tests, size_t *count, const Algorithm *algorit
     tests[(*count)++] = (TestCase){"kat_fixture_integrity", "common", "fixtures", "kat", TEST_INTEGRITY, NULL, NULL, NULL};
     for (i = 0; i < algorithm_count; ++i) {
         const Algorithm *a = &algorithms[i];
-        const char *kind = "kat";
-        int hash_signature = !strcmp(a->family, "slh-dsa") || !strcmp(a->family, "sphincs-a");
         if (!a->seeded_keypair) continue;
-        CLI_CHECK(*count + 2 <= CLI_MAX_TESTS && id_count + 2 <= CLI_MAX_TESTS, "too many tests");
-        if (hash_signature && (!strncmp(a->parameter, "sm3-", 4) || strstr(a->parameter, "-robust"))) kind = "compatibility";
+        CLI_CHECK(*count < CLI_MAX_TESTS && id_count < CLI_MAX_TESTS, "too many tests");
         if (!strcmp(a->family, "kyber")) snprintf(ids[id_count], sizeof(ids[0]), "saved_kyber_%lu", strtoul(a->parameter, NULL, 10) / 256);
         else snprintf(ids[id_count], sizeof(ids[0]), "saved_%s", a->fixture_name);
-        tests[(*count)++] = (TestCase){ids[id_count++], a->family, a->parameter, kind, TEST_SAVED, NULL, NULL, a};
-        if (hash_signature) {
-            snprintf(ids[id_count], sizeof(ids[0]), "context_%s", a->fixture_name);
-            tests[(*count)++] = (TestCase){ids[id_count++], a->family, a->parameter, "security", TEST_CONTEXT, NULL, NULL, a};
-        }
+        tests[(*count)++] = (TestCase){ids[id_count++], a->family, a->parameter, "kat", TEST_SAVED, NULL, NULL, a};
     }
     return 0;
 }

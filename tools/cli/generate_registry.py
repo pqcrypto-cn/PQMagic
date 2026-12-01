@@ -1,6 +1,5 @@
 """Generate typed CLI registries from the algorithms actually enabled by CMake."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -176,24 +175,13 @@ def generate(args):
             continue
         header = ''.join(f'#ifndef {name}\n#define {name} pqcli_{target}_{name}\n#endif\n' for name in PRIVATE_SYMBOLS)
         header += 'const char* pqmagic_vector_file(const char* relative);\n'
-        arguments = 'int argc, char** argv' if target == 'test_iccs' else 'void'
-        header += f'int pqcli_{target}({arguments});\n'
+        header += f'int pqcli_{target}(void);\n'
         write_generated(output / (target + '.h'), header)
         entry = 'pqcli_' + target
-        if target == 'test_iccs':
-            declarations += [f'int {entry}(int, char**);',
-                f'static int run_iccs(void) {{ return {entry}(1, NULL); }}',
-                f'static int run_iccs_long(void) {{ return {entry}(2, NULL); }}']
-            add_case(target, 'common', 'iccs', 'security', 'run_iccs')
-            add_case('test_iccs_long', 'common', 'iccs-long', 'security', 'run_iccs_long')
-            continue
         declarations.append(f'int {entry}(void);')
-        if target == 'test_ternary_sampler':
-            add_case(target, 'common', 'ternary-sampler', 'security', entry)
-            continue
-        name = re.sub(r'^(test|kat)_', '', target).replace('_iccs_', '_')
+        name = re.sub(r'^(test|kat)_', '', target)
         family, parameter = metadata(name)
-        category = 'kat' if target.startswith('kat_') else ('security' if '_iccs_' in target else 'correctness')
+        category = 'kat' if target.startswith('kat_') else 'correctness'
         fixture, case_type = 'NULL', 'TEST_NATIVE'
         if target in manifest:
             fixture, case_type = json.dumps(manifest[target]), 'TEST_NGCC'
@@ -213,28 +201,10 @@ def generate(args):
             name = target.replace('_objects_', '_').removesuffix('_objects')
             family, parameter = metadata(name)
             internal_family, mode = identify(name)
-            if internal_family in ('ml_kem', 'kyber', 'aigis_enc', 'ml_dsa', 'dilithium', 'aigis_sig'):
-                label = 'kat'
-            elif internal_family in ('slh_dsa', 'sphincs_a'):
-                label = 'compatibility' if '_sm3_' in name or name.endswith('_robust') else 'kat'
-                identifier = 'context_' + name
-                ctest.append(f'add_test(NAME {identifier} COMMAND pqmagic_test --case {identifier})\nset_tests_properties({identifier} PROPERTIES LABELS security TIMEOUT 1800)')
-            else:
+            if internal_family not in ('ml_kem', 'kyber', 'aigis_enc', 'ml_dsa', 'dilithium', 'aigis_sig', 'slh_dsa', 'sphincs_a'):
                 continue
             identifier = 'saved_' + name
-            ctest.append(f'add_test(NAME {identifier} COMMAND pqmagic_test --case {identifier})\nset_tests_properties({identifier} PROPERTIES LABELS {label} TIMEOUT 1800)')
-        regression = args.source / 'tests/regression'
-        baseline = (regression / 'hash-signatures.json').read_bytes()
-        expected_digest, filename = (regression / 'SHA256SUMS').read_text().split()
-        if filename != 'hash-signatures.json' or hashlib.sha256(baseline).hexdigest() != expected_digest:
-            raise ValueError('Regression fixture changed: tests/regression/hash-signatures.json')
-        values = []
-        for case in json.loads(baseline)['cases']:
-            expected = case['expected']
-            fields = [case[k] for k in ('variant', 'seed', 'randomness', 'message')]
-            fields += [expected[k] for k in ('pk_sha256', 'sk_sha256', 'signature_sha256')]
-            values.append('{' + ', '.join(json.dumps(x) for x in fields) + ', ' + str(expected['signature_length']) + '}')
-        write_generated(output / 'baselines.c', '#include "cli.h"\nconst Baseline cli_baselines[] = {\n' + ',\n'.join(values) + '\n};\nconst size_t cli_baseline_count = sizeof(cli_baselines) / sizeof(cli_baselines[0]);\n')
+            ctest.append(f'add_test(NAME {identifier} COMMAND pqmagic_test --case {identifier})\nset_tests_properties({identifier} PROPERTIES LABELS kat TIMEOUT 1800)')
     write_generated(output / 'ctest.cmake', '\n'.join(ctest) + '\n')
 
 

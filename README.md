@@ -17,13 +17,15 @@ cmake --build build-cli -j
 ./build-cli/pqmagic_bench --alg ml-kem
 ```
 
-可执行程序仅 `pqmagic_test`、`pqmagic_bench`；测试默认包含 KAT。使用 `--alg` 选择算法、`--param` 选择参数集。两个程序的 `--list` 都会列出已编入的算法及其完整参数名称，长列表自动换行。
+可执行程序仅 `pqmagic_test`、`pqmagic_bench`；测试分为正确性和 KAT，默认全部运行。使用 `--alg` 选择算法、`--param` 选择参数集。两个程序的 `--list` 都会列出已编入的算法及其完整参数名称，长列表自动换行。
+
+Bench 默认对每个参数的每项操作计时 3 秒，显示实际测量次数、平均耗时、吞吐量和 `cycles/op`；使用 `--duration` 调整秒数（支持小数），或用 `--iterations` 指定固定次数。每项先预热一次，不计入结果。Cycles 来源显示在首行：x86（含 Intel Mac）直接读取 TSC，Apple Silicon 使用系统 PMU 统计；计数器不可用时显示 `N/A`。
 
 ```sh
 ./build-cli/pqmagic_test --list
 ./build-cli/pqmagic_test --alg ml-kem --list
 ./build-cli/pqmagic_test --alg ml-kem --param 768
-./build-cli/pqmagic_bench --alg ml-kem --param 768 --iterations 100
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --duration 5
 ```
 
 默认构建的 `--list` 输出节选：
@@ -36,7 +38,7 @@ ml-kem            512, 768, 1024
 
 依赖与更多用法见 [中文文档](README_CN.md#使用cmake) / [English](README_EN.md#use-cmake)。
 
-KAT 按算法放在 `test_vectors/`，例如 `ml-kem/sm3-768.txt`、`ml-kem/fips202-768.txt`。NGCC 原提交统一放在 `test_vectors/ngcc/`。文件名与来源见 [KAT 说明](test_vectors/README.md)。
+KAT 按算法放在 `test_vectors/`，例如 `ml-kem/sm3-768.txt`、`ml-kem/fips202-768.txt`。PQMagic 自生成 KAT 使用 `pqmagic-<参数>.txt` 命名，文件内注明生成版本；NGCC 当前向量放在 `test_vectors/ngcc/`。文件名、来源与修订原因见 [KAT 说明](test_vectors/README.md)。
 
 库、`pqmagic_test` 和 `pqmagic_bench` 均使用 C11 编译。SLH-DSA 与 SPHINCS-Alpha 的公开签名接口自动处理 `0x00 || context长度 || context || 消息`；原有函数使用空 context，新增 `_ctx` 函数支持最多 255 字节的 context。Alpha 的这层封装是 PQMagic 扩展。密钥格式不变，旧的原始消息签名需使用显式 `_internal` 接口验证。用法见[中文文档](README_CN.md#签名上下文接口)。
 
