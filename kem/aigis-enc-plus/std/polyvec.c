@@ -32,7 +32,7 @@ void polyvec_compress9(uint8_t *r, const polyvec *a)
 		for (j = 0; j<PARAM_N / 8; j++)
 		{
 			for (k = 0; k<8; k++)
-				t[k] = ((((uint32_t)a->vec[i].coeffs[8 * j + k] << 9) + PARAM_Q / 2) / PARAM_Q) & 0x1ff;
+				t[k] = (((((uint64_t)a->vec[i].coeffs[8 * j + k] << 9) + PARAM_Q / 2) * 161271U) >> 29) & 0x1ff;
 
 			r[9 * j + 0] = t[0] & 0xff;
 			r[9 * j + 1] = (t[0] >> 8) | ((t[1] & 0x7f) << 1);
@@ -52,7 +52,7 @@ void poly_compress10(uint8_t *r, const poly *a) {
 	int i, j, k;
 	uint16_t t[4];
 	for (j = 0; j < PARAM_N / 4; j++) {
-		for (k = 0; k < 4; k++) t[k] = ((((uint32_t) a->coeffs[4 * j + k] << 10) + PARAM_Q / 2) / PARAM_Q) &
+		for (k = 0; k < 4; k++) t[k] = (((((uint64_t) a->coeffs[4 * j + k] << 10) + PARAM_Q / 2) * 161271U) >> 29) &
 		                               0x3ff;
 
 		r[5 * j + 0] = t[0] & 0xff;
@@ -72,7 +72,7 @@ void polyvec_compress10(uint8_t *r, const polyvec *a)
 		for (j = 0; j<PARAM_N / 4; j++)
 		{
 			for (k = 0; k<4; k++)
-				t[k] = ((((uint32_t)a->vec[i].coeffs[4 * j + k] << 10) + PARAM_Q / 2) / PARAM_Q) & 0x3ff;
+				t[k] = (((((uint64_t)a->vec[i].coeffs[4 * j + k] << 10) + PARAM_Q / 2) * 161271U) >> 29) & 0x3ff;
 
 			r[5 * j + 0] = t[0] & 0xff;
 			r[5 * j + 1] = (t[0] >> 8) | ((t[1] & 0x3f) << 2);

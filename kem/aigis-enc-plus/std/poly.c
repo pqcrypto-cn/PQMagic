@@ -68,7 +68,7 @@ void poly_compress(uint8_t *r, const poly *a)
 	for (i = 0; i < PARAM_N; i += 8)
 	{
 		for (j = 0; j < 8; j++)
-			t[j] = ((((uint32_t)a->coeffs[i + j] << 3) + PARAM_Q / 2) / PARAM_Q) & 7;
+			t[j] = (((((uint32_t)a->coeffs[i + j] << 3) + PARAM_Q / 2) * 315U) >> 20) & 7;
 
 		r[k] = t[0] | (t[1] << 3) | (t[2] << 6);
 		r[k + 1] = (t[2] >> 2) | (t[3] << 1) | (t[4] << 4) | (t[5] << 7);
@@ -80,8 +80,8 @@ void poly_compress(uint8_t *r, const poly *a)
 	uint32_t t[2];
 	for (i = 0; i < PARAM_N / 2; i++)
 	{
-		t[0] = ((((uint32_t)a->coeffs[2 * i] << 4) + PARAM_Q / 2) / PARAM_Q) & 0xf;
-		t[1] = ((((uint32_t)a->coeffs[2 * i + 1] << 4) + PARAM_Q / 2) / PARAM_Q) & 0xf;
+		t[0] = (((((uint32_t)a->coeffs[2 * i] << 4) + PARAM_Q / 2) * 315U) >> 20) & 0xf;
+		t[1] = (((((uint32_t)a->coeffs[2 * i + 1] << 4) + PARAM_Q / 2) * 315U) >> 20) & 0xf;
 		r[i] = t[0] | (t[1] << 4);
 	}
 #elif BITS_C2 == 5
@@ -90,7 +90,7 @@ void poly_compress(uint8_t *r, const poly *a)
 	for (i = 0; i < PARAM_N; i += 8)
 	{
 		for (j = 0; j < 8; j++)
-			t[j] = ((((uint32_t)a->coeffs[i + j] << 5) + PARAM_Q / 2) / PARAM_Q) & 0x1f;
+			t[j] = (((((uint32_t)a->coeffs[i + j] << 5) + PARAM_Q / 2) * 315U) >> 20) & 0x1f;
 
 		r[k] = t[0] | (t[1] << 5);
 		r[k + 1] = (t[1] >> 3) | (t[2] << 2) | (t[3] << 7);
