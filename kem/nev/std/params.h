@@ -159,6 +159,14 @@
 #define COMPRESS 0
 #endif
 
+#if PARAM_Q == 769
+#define HALF_PARAM_Q 384
+#elif PARAM_Q == 1409
+#define HALF_PARAM_Q 704
+#elif PARAM_Q == 3329
+#define HALF_PARAM_Q 1664
+#endif
+
 #define RNG_SEED_BYTES 48
 
 #if COMPRESS == 1

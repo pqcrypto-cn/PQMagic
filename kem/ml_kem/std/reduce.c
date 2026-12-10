@@ -38,7 +38,7 @@ int16_t montgomery_reduce(int32_t a)
 **************************************************/
 int16_t barrett_reduce(int16_t a) {
   int16_t t;
-  const int16_t v = ((1U << 26) + ML_KEM_Q/2)/ML_KEM_Q;
+  const int16_t v = ((1U << 26) + HALF_ML_KEM_Q)/ML_KEM_Q;
 
   t  = ((int32_t)v*a + (1<<25)) >> 26;
   t *= ML_KEM_Q;

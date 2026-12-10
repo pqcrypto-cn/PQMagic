@@ -25,7 +25,7 @@ void polyvec_compress(uint8_t r[ML_KEM_POLYVECCOMPRESSEDBYTES], polyvec *a)
       for(k=0;k<8;k++) {
         t[k]  = a->vec[i].coeffs[8*j+k];
         t[k] += ((int16_t)t[k] >> 15) & ML_KEM_Q;
-        t[k] = (((((uint64_t)t[k] << 11) + ML_KEM_Q/2) * 161271U)
+        t[k] = (((((uint64_t)t[k] << 11) + HALF_ML_KEM_Q) * 161271U)
                 >> 29) & 0x7ff;
       }
 
@@ -50,7 +50,7 @@ void polyvec_compress(uint8_t r[ML_KEM_POLYVECCOMPRESSEDBYTES], polyvec *a)
       for(k=0;k<4;k++) {
         t[k]  = a->vec[i].coeffs[4*j+k];
         t[k] += ((int16_t)t[k] >> 15) & ML_KEM_Q;
-        t[k] = (((((uint64_t)t[k] << 10) + ML_KEM_Q/2) * 161271U)
+        t[k] = (((((uint64_t)t[k] << 10) + HALF_ML_KEM_Q) * 161271U)
                 >> 29) & 0x3ff;
       }
 

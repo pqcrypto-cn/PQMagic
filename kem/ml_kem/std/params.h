@@ -22,6 +22,7 @@
 
 #define ML_KEM_N 256
 #define ML_KEM_Q 3329
+#define HALF_ML_KEM_Q 1664
 
 
 #define ML_KEM_SYMBYTES 32   /* size in bytes of hashes, and seeds */

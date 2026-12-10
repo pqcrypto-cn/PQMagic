@@ -359,7 +359,7 @@ static uint16_t flipabs(int16_t x)
 	int16_t r, m;
 	r = caddq(x);
 
-	r = r - PARAM_Q / 2;
+	r = r - HALF_PARAM_Q;
 	m = r >> 15;
 	return (r + m) ^ m;
 }

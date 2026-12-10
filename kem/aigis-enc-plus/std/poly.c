@@ -68,7 +68,7 @@ void poly_compress(uint8_t *r, const poly *a)
 	for (i = 0; i < PARAM_N; i += 8)
 	{
 		for (j = 0; j < 8; j++)
-			t[j] = (((((uint32_t)a->coeffs[i + j] << 3) + PARAM_Q / 2) * 315U) >> 20) & 7;
+			t[j] = (((((uint32_t)a->coeffs[i + j] << 3) + HALF_PARAM_Q) * 315U) >> 20) & 7;
 
 		r[k] = t[0] | (t[1] << 3) | (t[2] << 6);
 		r[k + 1] = (t[2] >> 2) | (t[3] << 1) | (t[4] << 4) | (t[5] << 7);
@@ -80,8 +80,8 @@ void poly_compress(uint8_t *r, const poly *a)
 	uint32_t t[2];
 	for (i = 0; i < PARAM_N / 2; i++)
 	{
-		t[0] = (((((uint32_t)a->coeffs[2 * i] << 4) + PARAM_Q / 2) * 315U) >> 20) & 0xf;
-		t[1] = (((((uint32_t)a->coeffs[2 * i + 1] << 4) + PARAM_Q / 2) * 315U) >> 20) & 0xf;
+		t[0] = (((((uint32_t)a->coeffs[2 * i] << 4) + HALF_PARAM_Q) * 315U) >> 20) & 0xf;
+		t[1] = (((((uint32_t)a->coeffs[2 * i + 1] << 4) + HALF_PARAM_Q) * 315U) >> 20) & 0xf;
 		r[i] = t[0] | (t[1] << 4);
 	}
 #elif BITS_C2 == 5
@@ -90,7 +90,7 @@ void poly_compress(uint8_t *r, const poly *a)
 	for (i = 0; i < PARAM_N; i += 8)
 	{
 		for (j = 0; j < 8; j++)
-			t[j] = (((((uint32_t)a->coeffs[i + j] << 5) + PARAM_Q / 2) * 315U) >> 20) & 0x1f;
+			t[j] = (((((uint32_t)a->coeffs[i + j] << 5) + HALF_PARAM_Q) * 315U) >> 20) & 0x1f;
 
 		r[k] = t[0] | (t[1] << 5);
 		r[k + 1] = (t[1] >> 3) | (t[2] << 2) | (t[3] << 7);
@@ -176,7 +176,7 @@ static uint16_t flipabs(int16_t x)
 	int16_t r, m;
 	r = caddq(x);
 
-	r = r - PARAM_Q / 2;
+		r = r - HALF_PARAM_Q;
 	m = r >> 15;
 	return (r + m) ^ m;
 }
@@ -215,7 +215,7 @@ void poly_tomsg(unsigned char *msg, const poly *x)
 			{
 				t = flipabs(x->coeffs[128 * i + 8 * j + k]);
 				t += flipabs(x->coeffs[128 * i + 8 * j + k + 64]);
-				t = t - PARAM_Q / 2;
+				t = t - HALF_PARAM_Q;
 
 				t >>= 15;
 				msg[8 * i + j] |= t << k;
@@ -301,7 +301,7 @@ void poly_tomsg(unsigned char *msg, const poly *x)
 			{
 				t = flipabs(x->coeffs[64 * i + 8 * j + k]);
 				t += flipabs(x->coeffs[64 * i + 8 * j + k + 32]);
-				t = t - PARAM_Q / 2;
+				t = t - HALF_PARAM_Q;
 
 				t >>= 15;
 				msg[4 * i + j] |= t << k;

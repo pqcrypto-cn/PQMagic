@@ -21,6 +21,7 @@
 
 #define KYBER_N 256
 #define KYBER_Q 3329
+#define HALF_KYBER_Q 1664
 
 
 #define KYBER_SYMBYTES 32   /* size in bytes of hashes, and seeds */

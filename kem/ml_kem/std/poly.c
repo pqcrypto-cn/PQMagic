@@ -28,7 +28,7 @@ void poly_compress(uint8_t r[ML_KEM_POLYCOMPRESSEDBYTES], poly *a)
     for(j=0;j<8;j++) {
       tmp = a->coeffs[8*i+j];
       tmp += (tmp >> 15) & ML_KEM_Q;
-      t[j] = (((((uint32_t)tmp << 4) + ML_KEM_Q/2) * 315U) >> 20) & 15;
+      t[j] = (((((uint32_t)tmp << 4) + HALF_ML_KEM_Q) * 315U) >> 20) & 15;
     }
 
     r[0] = t[0] | (t[1] << 4);
@@ -42,7 +42,7 @@ void poly_compress(uint8_t r[ML_KEM_POLYCOMPRESSEDBYTES], poly *a)
     for(j=0;j<8;j++) {
       tmp  = a->coeffs[8*i+j];
       tmp += (tmp >> 15) & ML_KEM_Q;
-      t[j] = (((((uint32_t)tmp << 5) + ML_KEM_Q/2) * 315U) >> 20) & 31;
+      t[j] = (((((uint32_t)tmp << 5) + HALF_ML_KEM_Q) * 315U) >> 20) & 31;
     }
 
     r[0] = (t[0] >> 0) | (t[1] << 5);
@@ -191,7 +191,7 @@ void poly_tomsg(uint8_t msg[ML_KEM_INDCPA_MSGBYTES], poly *a)
       t  = a->coeffs[8*i+j];
       t += ((int16_t)t >> 15) & ML_KEM_Q;
       t <<= 1;
-      t += ML_KEM_Q/2;
+      t += HALF_ML_KEM_Q;
       t = ((uint64_t)t * 80635U) >> 28;
       t &= 1;
       msg[i] |= t << j;

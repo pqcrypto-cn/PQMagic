@@ -32,7 +32,7 @@ int main(void)
   printf("Comm. Sizes: %d\n", SIG_PUBLICKEYBYTES + SIG_BYTES);
   printf("**********************************\n\n");
 
-  // int64_t zzzz= (int64_t)((1LL << (21 + 32)) + PARAM_Q/2)/PARAM_Q;
+  // int64_t zzzz= (int64_t)((1LL << (21 + 32)) + HALF_PARAM_Q)/PARAM_Q;
   // printf("\nv: %lld\n\n", zzzz);
 
 

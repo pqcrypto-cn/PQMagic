@@ -75,6 +75,8 @@
 #error "PARAMS must be in {1,2,3,4}"
 #endif
 
+#define HALF_PARAM_Q 3840
+
 #define RNG_SEED_BYTES 48
 #define POLYVEC_BYTES (PARAM_K * POLY_BYTES) 
 #define POLY_COMPRESSED_BYTES (BITS_C2 *PARAM_N/8)

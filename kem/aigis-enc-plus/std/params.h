@@ -5,6 +5,7 @@
 
 #define NTT_DIM 128
 #define PARAM_Q 3329
+#define HALF_PARAM_Q 1664
 #define QINV 62209 // q^-1 mod 2^16
 #define QBITS 12
 

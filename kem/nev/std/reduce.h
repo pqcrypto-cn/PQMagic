@@ -30,7 +30,7 @@ static inline int16_t barrett_reduce(int16_t a)
 static inline int16_t barrett_reduce(int16_t a)
 {
     int16_t t;
-    const int16_t v = ((1 << 25) + PARAM_Q / 2) / PARAM_Q;
+    const int16_t v = ((1 << 25) + HALF_PARAM_Q) / PARAM_Q;
 
     t = ((int32_t)v * a + (1 << 24)) >> 25;
     t *= PARAM_Q;
@@ -40,7 +40,7 @@ static inline int16_t barrett_reduce(int16_t a)
 static inline int16_t barrett_reduce(int16_t a)
 {
     int16_t t;
-    const int16_t v = ((1 << 26) + PARAM_Q / 2) / PARAM_Q;
+    const int16_t v = ((1 << 26) + HALF_PARAM_Q) / PARAM_Q;
 
     t = ((int32_t)v * a + (1 << 25)) >> 26;
     t *= PARAM_Q;
@@ -50,7 +50,7 @@ static inline int16_t barrett_reduce(int16_t a)
 static inline int16_t barrett_reduce(int16_t a)
 {
     int16_t t;
-    const int16_t v = ((1 << 24) + PARAM_Q / 2) / PARAM_Q;
+    const int16_t v = ((1 << 24) + HALF_PARAM_Q) / PARAM_Q;
 
     t = ((int32_t)v * a + (1 << 23)) >> 24;
 

@@ -34,12 +34,12 @@ int32_t amodq(int32_t a)
 	a += (a >> 31) & PARAM_Q;
 	return a;
 }
-//computing r = a mod PARAM_Q for |a| < PARAM_Q such that -PARAM_Q/2 < r <= PARAM_Q/2
+//computing r = a mod PARAM_Q for |a| < PARAM_Q such that -HALF_PARAM_Q < r <= HALF_PARAM_Q
 int32_t cmodq(int32_t a)
 {
 	int32_t t;
 	a += (a >> 31) & PARAM_Q;
-	t = PARAM_Q / 2 - a;
+	t = HALF_PARAM_Q - a;
 	a -= (t >> 31) & PARAM_Q;
 	return a;
 }

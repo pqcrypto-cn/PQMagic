@@ -4,6 +4,7 @@
 // #define PARAMS 2
 
 #define PARAM_Q 4171777 // 2^22 - 11 * 2^ 11 + 1
+#define HALF_PARAM_Q 2085888
 #define QBITS 22
 #define MONT 2208763    // 2^32 % Q
 #define QINV 503339009U // q^(-1) mod 2^32
