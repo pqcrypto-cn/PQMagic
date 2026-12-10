@@ -24,4 +24,6 @@ behavior: matching SONAME alone does not guarantee matching configuration.
 
 Release evidence: [four-dimensional report](reports/1.0.0/README.md).
 API guide: [docs/API.md](docs/API.md). Third-party inventory: [NOTICE](NOTICE).
-Publication is pending completion of copyright provenance and test evidence.
+Project HEADER and full LICENSE follow the community repository template;
+see [copyright provenance](docs/COPYRIGHT.md). Publication is pending completion
+of third-party provenance and test evidence.
