@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 # PQMagic version.
-project(PQMagic LANGUAGES C)
+project(PQMagic VERSION 1.0.0 LANGUAGES C)
 
 enable_testing()
 
@@ -425,11 +425,16 @@ else()
     )
 endif()
 
-# Install lib.
-install(FILES ${CMAKE_BINARY_DIR}/${PQMAGIC_SHARED_LIB_NAME}
-    DESTINATION ${INSTALL_LIB_DIR})
-install(FILES ${CMAKE_BINARY_DIR}/${PQMAGIC_STATIC_LIB_NAME}
-    DESTINATION ${INSTALL_LIB_DIR})
+set_target_properties(pqmagic_target PROPERTIES
+    VERSION ${PROJECT_VERSION}
+    SOVERSION ${PROJECT_VERSION_MAJOR}
+)
+
+# Install the real library and its versioned linker/SONAME symlinks.
+install(TARGETS pqmagic_target pqmagic_static_target
+    LIBRARY DESTINATION ${INSTALL_LIB_DIR}
+    ARCHIVE DESTINATION ${INSTALL_LIB_DIR}
+    RUNTIME DESTINATION ${INSTALL_BIN_DIR})
 
 # Custom install all executable target.
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")

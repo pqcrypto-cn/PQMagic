@@ -1,0 +1,68 @@
+PQMagic 1.0.0 — third-party attribution inventory
+
+This inventory preserves attribution; it does not relicense bundled software.
+Original file headers and component license files take precedence. Entries
+marked pending require provenance confirmation before publication.
+
+Component / location / source / licensing evidence
+
+Keccak / FIPS202
+  hash/keccak/fips202.c and copies in algorithm directories.
+  File headers identify Ronny Van Keer's SUPERCOP implementation
+  (https://bench.cr.yp.to/supercop.html) and TweetFips202 by Gilles Van Assche,
+  Daniel J. Bernstein and Peter Schwabe (https://twitter.com/tweetfips202).
+  These headers describe the source implementations as public domain.
+
+Haraka / BearSSL AES
+  sig/sphincs-a/std/haraka.c and related Haraka sources.
+  File header attributes the bitsliced AES implementation to Thomas Pornin,
+  Copyright (c) 2016, and reproduces the MIT permission notice.
+  Source: https://bearssl.org/ and https://github.com/sphincs/sphincsplus
+  Preserve that notice. Confirm provenance of related files individually.
+
+PQClean / BearSSL-derived AES
+  kem/qimen-pike/std/src/common/generic/aes_c.c.
+  Source: https://github.com/PQClean/PQClean and https://bearssl.org/
+  File SPDX expression: MIT and Apache-2.0; original MIT notice retained.
+
+SQIsign / QIMEN-PIKE / DPE
+  kem/qimen-pike/std/.
+  Bundled NOTICE credits the SQIsign team (2023), Hyeonhak Kim (2025),
+  Kaizhan Lin (2026), and the QIMEN team (2026).
+  Source: https://github.com/SQISign/the-sqisign
+  Bundled LICENSE is Apache-2.0. The bundled NOTICE separately identifies
+  DPE, Copyright 2004-2024 Patrick Pelissier, Paul Zimmermann, LORIA/INRIA,
+  as LGPL-3.0. Preserve LICENSE, NOTICE and COPYING.LGPL together.
+
+Kyber / Dilithium and derived ML-KEM / ML-DSA implementations
+  kem/kyber, kem/ml_kem, sig/dilithium, sig/ml_dsa.
+  README identifies https://github.com/pq-crystals and
+  https://github.com/open-quantum-safe/liboqs as sources.
+  Exact imported revisions and per-file license mapping: pending verification.
+  Absence of a local copyright header is not evidence of PQMagic authorship.
+
+SPHINCS+ / SLH-DSA / SPHINCS-Alpha
+  sig/slh_dsa and sig/sphincs-a.
+  Source: https://github.com/sphincs/sphincsplus and the NIST SPHINCS-ALPHA
+  submission package documented in test_vectors/README.md.
+  Exact revision and per-file licensing beyond retained headers: pending.
+
+NIST test RNG
+  utils/rng.c and utils/rng.h retain Lawrence E. Bassham (2017) notices.
+  Preserve original terms; exact upstream revision requires confirmation.
+
+Test vectors
+  test_vectors/slh-dsa: OpenSSL/NIST ACVP source documented in
+  test_vectors/README.md; retain test_vectors/slh-dsa/LICENSE.txt.
+  Other vector sources and modifications are listed in test_vectors/README.md.
+
+Additional imported reference implementations
+  Aigis-Enc+, Aigis-Sig+, NEV, NEV-AKE and ReSolveD-alpha:
+  original submission authorship and redistribution terms require confirmation.
+  Preserve all existing declarations; do not apply a project copyright template
+  solely because a file lacks a header.
+
+External dependencies (not automatically bundled)
+  GMP, OpenSSL and zlib may be required by selected build/test configurations.
+  Binary distribution inventories must record the actual dependency versions
+  and whether dependencies are redistributed or statically linked.
