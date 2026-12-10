@@ -1,8 +1,9 @@
-PQMagic 1.0.0 — third-party attribution inventory
+PQMagic 1.0.0 — third-party notices
 
-This inventory preserves attribution; it does not relicense bundled software.
-Original file headers and component license files take precedence. Entries
-marked pending require provenance confirmation before publication.
+PQMagic project-authored code is licensed under Apache-2.0.
+Bundled third-party code retains its original licenses and copyright notices.
+The root LICENSE does not replace terms in third-party source headers or
+component LICENSE, COPYING and NOTICE files. Preserve those declarations.
 
 Component / location / source / licensing evidence
 
@@ -14,11 +15,11 @@ Keccak / FIPS202
   These headers describe the source implementations as public domain.
 
 Haraka / BearSSL AES
-  sig/sphincs-a/std/haraka.c and related Haraka sources.
+  sig/sphincs-a/std/haraka.c, sig/slh_dsa/std/haraka.c and related sources.
   File header attributes the bitsliced AES implementation to Thomas Pornin,
   Copyright (c) 2016, and reproduces the MIT permission notice.
   Source: https://bearssl.org/ and https://github.com/sphincs/sphincsplus
-  Preserve that notice. Confirm provenance of related files individually.
+  Preserve that notice.
 
 PQClean / BearSSL-derived AES
   kem/qimen-pike/std/src/common/generic/aes_c.c.
@@ -38,18 +39,17 @@ Kyber / Dilithium and derived ML-KEM / ML-DSA implementations
   kem/kyber, kem/ml_kem, sig/dilithium, sig/ml_dsa.
   README identifies https://github.com/pq-crystals and
   https://github.com/open-quantum-safe/liboqs as sources.
-  Exact imported revisions and per-file license mapping: pending verification.
-  Absence of a local copyright header is not evidence of PQMagic authorship.
+  Preserve original upstream license and copyright declarations.
 
 SPHINCS+ / SLH-DSA / SPHINCS-Alpha
   sig/slh_dsa and sig/sphincs-a.
   Source: https://github.com/sphincs/sphincsplus and the NIST SPHINCS-ALPHA
   submission package documented in test_vectors/README.md.
-  Exact revision and per-file licensing beyond retained headers: pending.
+  Preserve original upstream license and copyright declarations.
 
 NIST test RNG
   utils/rng.c and utils/rng.h retain Lawrence E. Bassham (2017) notices.
-  Preserve original terms; exact upstream revision requires confirmation.
+  Preserve original terms.
 
 Test vectors
   test_vectors/slh-dsa: OpenSSL/NIST ACVP source documented in
@@ -58,9 +58,19 @@ Test vectors
 
 Additional imported reference implementations
   Aigis-Enc+, Aigis-Sig+, NEV, NEV-AKE and ReSolveD-alpha:
-  original submission authorship and redistribution terms require confirmation.
   Preserve all existing declarations; do not apply a project copyright template
   solely because a file lacks a header.
+
+Additional file-level licenses
+  ReSolveD-alpha parameter directories: MIT SPDX-marked files; bundled XKCP
+  files retain CC0 waivers.
+  Aigis-Enc+ keccak4x/brg_endian.h: Brian Gladman, Copyright (c) 1998-2008;
+  custom permissive license reproduced in that header.
+  Aigis-Sig+ ippcpsm3: retain the Intel Corporation copyright and conditional
+  license terms reproduced in the files.
+  QIMEN-PIKE randombytes_system.c: Daan Sprenkels (2017), MIT.
+  QIMEN-PIKE randombytes_ctrdrbg.c: Apache-2.0 and Unknown (as declared locally).
+  SHA2 in both hash-based signature trees: D. J. Bernstein public-domain code.
 
 External dependencies (not automatically bundled)
   GMP, OpenSSL and zlib may be required by selected build/test configurations.
