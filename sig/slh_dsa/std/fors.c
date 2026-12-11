@@ -1,3 +1,16 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2025-05/06: Update FORS message-to-index extraction and its call sites;
+ *     use SPX_FORS_HEIGHT and SPX_FORS_TREES instead of runtime arguments.
+ *
+ * Original: sphincs/sphincsplus (https://github.com/sphincs/sphincsplus).
+ * Upstream repository license expression:
+ * (LicenseRef-SPHINCS-PLUS-Public-Domain OR CC0-1.0 OR 0BSD OR MIT-0)
+ * AND MIT. Component-specific notices remain applicable.
+ * License reference:
+ * https://github.com/sphincs/sphincsplus/blob/7ec789ace6874d875f4bb84cb61b81155398167e/LICENSE
+ */
+
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>

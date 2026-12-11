@@ -1,6 +1,13 @@
 /*
  *  SPDX-License-Identifier: MIT
  */
+/*
+ * Modifications Copyright (c) 2026 PQMagic Dev Team
+ *   2026-11: Check random-number generation failures and message length
+ *   bounds; initialize the reported signature length on failure.
+ *   Modification record: 6c7f559.
+ */
+
 
 #include "SIG_AlgorithmInstance.h"
 #include "drng.h"

@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-12: Use the named half-modulus constant in Barrett reduction.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber).
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * License reference:
+ * https://github.com/pq-crystals/kyber/blob/3edd5af5991927164edd4aacebfcbee00b8064e7/LICENSE
+ */
+
 #include <stdint.h>
 #include "params.h"
 #include "reduce.h"

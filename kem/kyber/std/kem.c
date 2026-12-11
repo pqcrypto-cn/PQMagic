@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2025-01: Export KEM entry points through PQMAGIC_EXPORT for Windows.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber).
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * License reference:
+ * https://github.com/pq-crystals/kyber/blob/3edd5af5991927164edd4aacebfcbee00b8064e7/LICENSE
+ */
+
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>

@@ -1,6 +1,13 @@
 /*
  *  SPDX-License-Identifier: MIT
  */
+/*
+ * Modifications Copyright (c) 2026 PQMagic Dev Team
+ *   2026-11: Use the shared streaming SM3/counter XOF implementation
+ *   instead of buffering transcripts and repeatedly allocating output.
+ *   Modification record: 6c7f559.
+ */
+
 
 #ifndef XOF_H
 #define XOF_H

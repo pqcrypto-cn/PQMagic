@@ -1,3 +1,15 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2025-01: Export signature entry points through PQMAGIC_EXPORT for Windows.
+ *   - 2026-02: Free the context-prefixed message buffer after signing and
+ *     verification (reported by Redshift Analyzer at G.O.S.S.I.P).
+ *
+ * Original: pq-crystals/dilithium (https://github.com/pq-crystals/dilithium).
+ * Upstream license: Public Domain (CC0) OR Apache-2.0 OR GPL-2.0.
+ * License reference:
+ * https://github.com/pq-crystals/dilithium/blob/d35ba3fe5449bee3e6d43e1f296c3ca818bd36be/LICENSE
+ */
+
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>

@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2025-02: Align public signature declarations with the PQMagic API.
+ *
+ * Original: pq-crystals/dilithium (https://github.com/pq-crystals/dilithium).
+ * Upstream license: Public Domain (CC0) OR Apache-2.0 OR GPL-2.0.
+ * License reference:
+ * https://github.com/pq-crystals/dilithium/blob/d35ba3fe5449bee3e6d43e1f296c3ca818bd36be/LICENSE
+ */
+
 #ifndef API_H
 #define API_H
 

@@ -1,3 +1,16 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-11: Declare context-aware signing/verification and explicit
+ *     internal entry points for raw-message operations.
+ *
+ * Original: sphincs/sphincsplus (https://github.com/sphincs/sphincsplus).
+ * Upstream repository license expression:
+ * (LicenseRef-SPHINCS-PLUS-Public-Domain OR CC0-1.0 OR 0BSD OR MIT-0)
+ * AND MIT. Component-specific notices remain applicable.
+ * License reference:
+ * https://github.com/sphincs/sphincsplus/blob/7ec789ace6874d875f4bb84cb61b81155398167e/LICENSE
+ */
+
 #ifndef SPX_API_H
 #define SPX_API_H
 
