@@ -107,62 +107,28 @@ KAT 按算法放在 `test_vectors/`，文件名区分哈希与参数，例如 `m
 - 指定算法参数：
 
   ```bash
-  cmake -S . -B build-cli -DSOME_PARAM=2 -DOTHER_PARAM=OFF
+  cmake -S . -B build-cli -DML_KEM_MODES=768 -DENABLE_NEV=OFF
   ```
 
-  - 可以通过在使用 `cmake` 的时候指定算法模式来控制编译时算法选取的参数
-  - ML-KEM: 可以选取 `ML_KEM_MODES` 为 `512,768,1024`（默认为全部）
-  - Kyber: 可以选取 `KYBER_MODES` 为 `2,3,4`（默认为全部）
-  - Aigis-enc: 可以选取 `AIGIS_ENC_MODES` 为 `1,2,3,4`（默认为全部）
-  - ML-DSA: 可以选取 `ML_DSA_MODES` 为 `44,65,87`（默认为全部）
-  - SLH-DSA: 可以选取 `SLH_DSA_MODES` 默认为 SHA2/SHAKE 哈希的全部模式(`[128|192|256][f|s]`)以及 SM3 的 `128f/s` 模式
-  - Dilithium: 可以选取 `DILITHIUM_MODES` 为 `2,3,5`（默认为全部）
-  - Aigis-sig: 可以选取 `AIGIS_SIG_MODES` 为 `1,2,3`（默认为全部）
-  - SPHINCS-Alpha: 可以选取 `SPHINCS_A_MODES` 默认为 SHA2/SHAKE 哈希的全部模式(`[128|192|256][f|s]`)以及 SM3 的 `128f/s` 模式
-  - 可以通过设置 `ENABLE_ML_KEM`、`ENABLE_KYBER`、`ENABLE_AIGIS_ENC`、`ENABLE_ML_DSA`、`ENABLE_SLH_DSA`、`ENABLE_DILITHIUM`、`ENABLE_AIGIS_SIG` 和 `ENABLE_SPHINCS_A`为 `OFF` 来移除相应的算法（默认均为`ON`）
-  - 新增 Reference 实现可分别通过 `ENABLE_AIGIS_ENC_PLUS`、`ENABLE_NEV`、`ENABLE_QIMEN_PIKE`、`ENABLE_NEV_AKE`、`ENABLE_AIGIS_SIG_PLUS` 和 `ENABLE_RESOLVED_ALPHA` 控制（默认均为 `ON`）
-  - `NEV-AKE` 是认证密钥交换协议，不是 KEM，因此源码位于 `kex/nev-ake/std`；QIMEN-PIKE 是 KEM，源码位于 `kem/qimen-pike/std`；其余新增算法分别位于 `kem` 或 `sig` 目录
+  使用 CMake cache 参数选择要编译的算法模式；默认包含下表所有模式。多个值用分号分隔，例如 `-DML_KEM_MODES=512;768`（在 shell 中请给该参数加引号）。
+
+  | 算法 | 参数 | 可选值 / 默认值 |
+  | --- | --- | --- |
+  | ML-KEM | `ML_KEM_MODES` | `512,768,1024` |
+  | Kyber | `KYBER_MODES` | `2,3,4` |
+  | Aigis-Enc | `AIGIS_ENC_MODES` | `1,2,3,4` |
+  | ML-DSA | `ML_DSA_MODES` | `44,65,87` |
+  | Dilithium | `DILITHIUM_MODES` | `2,3,5` |
+  | Aigis-Sig | `AIGIS_SIG_MODES` | `1,2,3` |
+  | SLH-DSA | `SLH_DSA_MODES` | 默认 SM3 的 128f/128s，以及 SHA2/SHAKE 的 128/192/256f/s |
+  | SPHINCS-Alpha | `SPHINCS_A_MODES` | 默认 SM3 的 128f/128s，以及 SHA2/SHAKE 的 128/192/256f/s |
+
+  SLH-DSA 与 SPHINCS-Alpha 还可用 `SLH_DSA_THASH`、`SPHINCS_A_THASH` 选择 `robust` 或 `simple`（默认均包含）。
+
+  每个算法可用对应的 `ENABLE_...` CMake 选项关闭，默认均为 `ON`：`ENABLE_ML_KEM`、`ENABLE_KYBER`、`ENABLE_AIGIS_ENC`、`ENABLE_ML_DSA`、`ENABLE_SLH_DSA`、`ENABLE_DILITHIUM`、`ENABLE_AIGIS_SIG`、`ENABLE_SPHINCS_A`，以及新增参考实现 `ENABLE_AIGIS_ENC_PLUS`、`ENABLE_NEV`、`ENABLE_QIMEN_PIKE`、`ENABLE_NEV_AKE`、`ENABLE_AIGIS_SIG_PLUS`、`ENABLE_RESOLVED_ALPHA`。
+
+  `NEV-AKE` 是认证密钥交换协议，源码位于 `kex/nev-ake/std`；QIMEN-PIKE 是 KEM，源码位于 `kem/qimen-pike/std`。新增 KEM 位于 `kem/`，新增签名算法位于 `sig/`。各新增实现及其参数以构建生成的 `--list` 输出为准。
   - KAT 来源与覆盖边界见 [向量说明](test_vectors/README.md)。自动化可用 `ctest --test-dir build-cli --output-on-failure -j 4`，所有算法检查均调用同一个 `pqmagic_test`。
-
-### 使用 Makefile
-
-以下为旧的单算法开发入口；日常测试和性能评估使用上面的两个统一程序。
-
-- PQMagic-std 也在对应算法的文件夹内提供了 Makefile 文件
-
-#### Hygon 处理器平台
-
-- 进入对应算法中的 `std` 目录，执行：`TARGET_HYGON=1 make all`
-- 在 `test` 目录下将会生成所有的正确性测试程序以及性能测试程序。
-- 也可以选择执行 `TARGET_HYGON=1 make test` 或者 `TARGET_HYGON=1 make speed` 等命令，以此仅生成对应的二进制程序。
-
-#### Unix-like 平台
-
-- 进入对应算法中的 `std` 目录，执行：`make all`
-- 在 `test` 目录下将会生成所有的正确性测试程序以及性能测试程序。
-- 也可以选择执行 `make test` 或者 `make speed` 等命令，以此仅生成对应的二进制程序。
-
-#### Windows
-
-- 将对应算法目录下的文件放入Visual Studio中。
-- **ML-KEM** 算法以 `test_ml_kem.c` 文件为入口文件进行编译，可以得到 ML-KEM 算法的测试程序。
-  - 编译默认生成 Kyber512，如果需要使用其他参数可以在 文件 `params.h` 中修改 `ML_KEM_MODE` 的值（可选为 512/768/1024）。
-- **Kyber** 算法以 `PQCgenKAT_kem.c` 文件为入口文件进行编译，可以得到 Kyber 算法的测试程序。
-  - 编译默认生成 Kyber512，如果需要使用其他参数可以在 文件 `params.h` 中修改 `KYBER_K` 的值（可选为 2/3/4）。
-- **Aigis-enc** 算法以 `test/test_aigis_enc.c` 文件为入口文件进行编译，可以得到 Aigis-enc 算法的测试程序。
-  - 编译默认生成 Aigis-enc-2，如果需要使用其他参数可以在 文件 `config.h` 中修改 `AIGIS_ENC_MODE` 的值（可选为 1/2/3/4）。
-- **ML-DSA** 算法以 `test/test_ml_dsa.c` 文件为入口文件进行编译，可以得到 ML-DSA 算法的测试程序。
-  - 编译默认生成 Dilithium2，如果需要使用其他参数可以在 文件 `params.h` 中修改 `ML_DSA_MODE` 的值（可选为 44/65/87）。
-- **SLH-DSA** 算法以 `test/test_spx.c` 文件为入口文件进行编译，可以得到 SLH-DSA 算法的测试程序。
-  - 如果需要使用其他参数可以在 文件 `Makefile` 中修改 `SLH_DSA_MODE` 的值。
-- **Dilithium** 算法以 `test/test_dilithium.c` 文件为入口文件进行编译，可以得到 Dilithium 算法的测试程序。
-  - 编译默认生成 Dilithium2，如果需要使用其他参数可以在 文件 `params.h` 中修改 `DILITHIUM_MODE` 的值（可选为 2/3/5）。
-- **Aigis-sig** 算法以 `test/test_aigis.c` 文件为入口文件进行编译，可以得到 Aigis-sig 算法的测试程序。
-  - 编译默认生成 Aigis-sig2，如果需要使用其他参数可以在 文件 `params.h` 中修改 `PARAMS` 的值（可选为 1/2/3）。
-- **SPHINCS-Alpha** 算法以 `test/test_spx_a.c` 文件为入口文件进行编译，可以得到 SPHINCS-Alpha 算法的测试程序。
-  - 如果需要使用其他参数可以在 文件 `Makefile` 中修改 `SPHINCS_A_MODE` 的值。
-- 若需要生成对应算法的性能测试程序，则将上述三个算法文件夹中的 `test/test_speed.c` 文件作为入口文件进行编译。
-  - 同样通过修改 `config.h/params.h`/`Makefile` 文件中的对应字段来切换参数。
 
 ## 签名上下文接口
 

@@ -109,101 +109,26 @@ KAT files are grouped by algorithm under `test_vectors/`, with hash and paramete
 - Specify the parameters of algorithms:
 
   ```bash
-  cmake -S . -B build-cli -DSOME_PARAM=2 -DOTHER_PARAM=OFF
+  cmake -S . -B build-cli -DML_KEM_MODES=768 -DENABLE_NEV=OFF
   ```
   
-  - One can specify the parameters using `cmake`
-  - ML-KEM: One can set `ML_KEM_MODES` as `512,768,1024` (default set all) to change different ML-KEM parameters.
-  - Kyber: One can set `KYBER_MODES` as `2,3,4` (default set all) to change different Kyber parameters.
-  - Aigis-enc: One can set `AIGIS_ENC_MODES` as `1,2,3,4` (default set all) to change different Aigis-enc parameters.
-  - ML-DSA: One can set `ML_DSA_MODES` as `44,65,87` (default set all) to change different ML-DSA parameters.
-  - SLH-DSA: One can set `SLH_DSA_MODES` as `[128|192|256][f|s]` mode with SHA2/SHAKE and `128f/s` with SM3
-  - Dilithium: One can set `DILITHIUM_MODES` as `2,3,5` (default set all) to change different Dilithium parameters.
-  - Aigis-sig: One can set `AIGIS_SIG_MODES` as `1,2,3` (default set all) to change different Aigis-sig parameters.
-  - SPHINCS-Alpha: One can set `SPHINCS_A_MODES` as `[128|192|256][f|s]` mode with SHA2/SHAKE and `128f/s` with SM3
-  - Set `ENABLE_ML_KEM`、`ENABLE_KYBER`、`ENABLE_AIGIS_ENC`、`ENABLE_ML_DSA`、`ENABLE_SLH_DSA`、`ENABLE_DILITHIUM`、`ENABLE_AIGIS_SIG` or `ENABLE_SPHINCS_A` as `OFF` to remove related algorithm out of the compiled binaries and libraries (default `ON`).
-  - The new reference implementations can be controlled with `ENABLE_AIGIS_ENC_PLUS`, `ENABLE_NEV`, `ENABLE_QIMEN_PIKE`, `ENABLE_NEV_AKE`, `ENABLE_AIGIS_SIG_PLUS`, and `ENABLE_RESOLVED_ALPHA` (all default to `ON`).
-  - `NEV-AKE` is an authenticated key-exchange protocol rather than a KEM, so it is located under `kex/nev-ake/std`; QIMEN-PIKE is a KEM under `kem/qimen-pike/std`; the other additions live under `kem` or `sig`.
+  CMake cache variables select algorithm modes; all listed modes are built by default. Separate multiple values with semicolons (quote the argument in shells that treat semicolons specially).
+
+  | Algorithm | Variable | Available values / default |
+  | --- | --- | --- |
+  | ML-KEM | `ML_KEM_MODES` | `512,768,1024` |
+  | Kyber | `KYBER_MODES` | `2,3,4` |
+  | Aigis-Enc | `AIGIS_ENC_MODES` | `1,2,3,4` |
+  | ML-DSA | `ML_DSA_MODES` | `44,65,87` |
+  | Dilithium | `DILITHIUM_MODES` | `2,3,5` |
+  | Aigis-Sig | `AIGIS_SIG_MODES` | `1,2,3` |
+  | SLH-DSA | `SLH_DSA_MODES` | SM3 128f/128s and SHA2/SHAKE 128/192/256f/s |
+  | SPHINCS-Alpha | `SPHINCS_A_MODES` | SM3 128f/128s and SHA2/SHAKE 128/192/256f/s |
+
+  `SLH_DSA_THASH` and `SPHINCS_A_THASH` select `robust` or `simple` (both included by default). Disable each algorithm using its corresponding `ENABLE_...` option; all default to `ON`: `ENABLE_ML_KEM`, `ENABLE_KYBER`, `ENABLE_AIGIS_ENC`, `ENABLE_ML_DSA`, `ENABLE_SLH_DSA`, `ENABLE_DILITHIUM`, `ENABLE_AIGIS_SIG`, `ENABLE_SPHINCS_A`, `ENABLE_AIGIS_ENC_PLUS`, `ENABLE_NEV`, `ENABLE_QIMEN_PIKE`, `ENABLE_NEV_AKE`, `ENABLE_AIGIS_SIG_PLUS`, and `ENABLE_RESOLVED_ALPHA`.
+
+  `NEV-AKE` is an authenticated key-exchange protocol in `kex/nev-ake/std`; QIMEN-PIKE is a KEM in `kem/qimen-pike/std`. Other added KEMs are under `kem/`, and signature algorithms are under `sig/`. The generated `--list` output shows the algorithms and parameter sets available in a build.
   - See [vector sources and coverage](test_vectors/README.md). For automation, run `ctest --test-dir build-cli --output-on-failure -j 4`; every algorithm check uses the same `pqmagic_test` executable.
-
-### Use Makefile
-
-These are legacy per-algorithm development entry points. Use the two unified programs above for routine testing and benchmarking.
-
-- PQMagic-std could also be compiled via provided Makefile.
-
-#### Hygon
-
-- For ML-KEM, Kyber, ML-DSA, SLH-DSA, Dilithium, Aigis-sig and SPHINCS-Alpha.
-  - goto algorithm's directory.
-  - Use command `TARGET_HYGON=1 make all`.
-  - The `test` folder contains test binary files and speed bench files.
-
-#### Unix-like
-
-- ML-KEM
-  - Goto ML-KEM directory.
-  - Use command `make all`, or optionally compile with command `make test` and `make speed`.
-  - Then `test` folder contains test binary files and speed test file for ML-KEM.
-- Kyber
-  - Goto Kyber directory.
-  - Use command `make all`, or optionally compile with command `make test` and `make speed`.
-  - Then `test` folder contains test binary files and speed test file for Kyber.
-- Aigis-enc
-  - Goto Aigis-enc directory.
-  - Use command `make all`, or optionally compile with command `make test` and `make speed`.
-  - Then `test` folder contains test binary files and speed test file for Aigis-enc.
-- ML-DSA
-  - Goto ML-DSA directory.
-  - Use command `make all`, or optionally compile with command `make test` and `make speed`.
-  - Then `test` folder contains test binary files and speed test file for ML-DSA.
-- SLH-DSA
-  - Goto SLH-DSA directory.
-  - Use command `make all`, or optionally compile with command `make test` and `make speed`.
-  - Then `test` folder contains test binary files and speed test file for SLH-DSA.
-- Dilithium
-  - Goto Dilithium directory.
-  - Use command `make all`, or optionally compile with command `make test` and `make speed`.
-  - Then `test` folder contains test binary files and speed test file for Dilithium.
-- Aigis-sig
-  - Goto Aigis-sig directory.
-  - Use command `make all`, or optionally compile with command `make test` and `make speed`.
-  - Then `test` folder contains test binary files and speed test file for Aigis-sig.
-- SPHINCS-Alpha
-  - Goto SPHINCS-Alpha directory.
-  - Use command `make all`, or optionally compile with command `make test` and `make speed`.
-  - Then `test` folder contains test binary files and speed test file for SPHINCS-Alpha.
-
-#### Windows
-
-- For Visual Studio.
-  - Put all source code into Visual Studio.
-  - For **ML-KEM**, set `test_ml_kem.c` as main file and compile, you can get ML-KEM-512 test binary.
-    - Note that: files in test folder should be excluded.
-    - If you want to run ML-KEM-768/1024, then goto `params.h` and change `ML_KEM_MODE` as 768/1024.
-  - For **Kyber**, set `PQCgenKAT_kem.c` as main file and compile, you can get Kyber2 test binary.
-    - Note that: files in test folder should be excluded.
-    - If you want to run Kyber3/4, then goto `params.h` and change `KYBER_K` as 3/4.
-  - For **Aigis-enc**, set `test/test_aigis_enc.c` as main file and compile, you can get Aigis-enc-2 test binary.
-    - Note that: files in test folder should be excluded.
-    - If you want to run Aigis-enc-1/3/4, then goto `config.h` and change `AIGIS_ENC_MODE` as 1/3/4.
-  - For **ML-DSA**, set `test/test_ml_dsa.c` as main file and compile, you can get ML-DSA-44 test binary.
-    - Note that: files in test folder should be excluded.
-    - If you want to run ML-DSA-65/87, then goto `params.h` and change `ML_DSA_MODE` as 65/87.
-  - For **SLH-DSA**, set `test/test_spx.c` as main file and compile, you can get test binary.
-    - Note that: files in test folder should be excluded.
-    - If you want to run with other modes, then goto `Makefile` and change `SLH_DSA_MODE`.
-  - For **Dilithium**, set `test/test_dilithium.c` as main file and compile, you can get Dilithium2 test binary.
-    - Note that: files in test folder should be excluded.
-    - If you want to run Dilithium3/5, then goto `params.h` and change `DILITHIUM_MODE` as 3/5.
-  - For **Aigis-sig**, set `test/test_aigis.c` as main file and compile, you can get Aigis-sig2 test binary.
-    - Note that: files in test folder should be excluded.
-    - If you want to run Aigis-sig1/3, then goto `params.h` and change `PARAMS` as 1/3.
-  - For **SPHINCS-Alpha**, set `test/test_spx_a.c` as main file and compile, you can get test binary.
-    - Note that: files in test folder should be excluded.
-    - If you want to run with other modes, then goto `Makefile` and change `SPHINCS_A_MODE`.
-  - For **ML-KEM, Kyber, Aigis-enc, ML-DSA, SLH-DSA, Dilithium,  Aigis-sig and SPHINCS-Alpha**, set `test/test_speed.c` as main file and compile, you can get corresponding speed test binary.
-    - If you want to run other security level algorithm, then also change the macro in `config.h/params.h/Makefile` as mentioned above.
 
 ## Signature contexts
 
