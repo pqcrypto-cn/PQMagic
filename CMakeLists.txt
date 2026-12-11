@@ -677,7 +677,6 @@ pqmagic_finish_cli()
 # Install pqmagic api
 install(FILES
     include/pqmagic_api.h
-    include/pqmagic_reference_api.h
     DESTINATION ${INSTALL_INCLUDE_DIR})
 
 #########################

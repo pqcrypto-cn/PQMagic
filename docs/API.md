@@ -2,7 +2,7 @@
 
 The authoritative declarations and byte-size constants are in
 [`pqmagic_api.h`](../include/pqmagic_api.h) and
-[`pqmagic_reference_api.h`](../include/pqmagic_reference_api.h).
+.
 The latter is included by the former. `pqmagic_config.h` exposes the project
 version macros. Only enabled algorithms are linked into a particular build.
 
