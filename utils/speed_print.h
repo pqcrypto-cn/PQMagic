@@ -1,3 +1,12 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Document the CSV_PRINT output selection.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber).
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * See https://github.com/pq-crystals/kyber/blob/main/LICENSE
+ */
+
 #ifndef PRINT_SPEED_H
 #define PRINT_SPEED_H
 

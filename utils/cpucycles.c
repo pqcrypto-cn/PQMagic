@@ -1,3 +1,12 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Export the cycle-counter overhead routine through PQMAGIC_EXPORT.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber).
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * See https://github.com/pq-crystals/kyber/blob/main/LICENSE
+ */
+
 #include <stdint.h>
 #include "cpucycles.h"
 #include "pqmagic_config.h"

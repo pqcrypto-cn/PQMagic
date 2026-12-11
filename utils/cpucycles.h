@@ -1,3 +1,12 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Add architecture selection and the ARM virtual-counter path.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber).
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * See https://github.com/pq-crystals/kyber/blob/main/LICENSE
+ */
+
 #ifndef CPUCYCLES_H
 #define CPUCYCLES_H
 

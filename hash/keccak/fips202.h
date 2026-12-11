@@ -1,3 +1,14 @@
+/*
+ * PQMagic SHA-3/SHAKE interface, adapted from the pq-crystals FIPS202 API.
+ * Modified by PQMagic Dev Team: apply GLOBAL_NAMESPACE to public symbols
+ * and expose the SHA3-384 and incremental hashing interfaces.
+ * The corresponding implementation retains its SUPERCOP/TweetFips202
+ * public-domain attribution in fips202.c.
+ * Upstream: https://github.com/pq-crystals/kyber/blob/main/ref/fips202.h
+ * License: https://github.com/pq-crystals/kyber/blob/main/LICENSE
+ * Public Domain (CC0) OR Apache-2.0; Keccak implementation is public domain.
+ */
+
 #ifndef FIPS202_H
 #define FIPS202_H
 
