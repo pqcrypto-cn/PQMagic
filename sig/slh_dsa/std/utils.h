@@ -1,3 +1,15 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt temporary-buffer declarations for supported C compilers.
+ *
+ * Original: sphincs/sphincsplus (https://github.com/sphincs/sphincsplus),
+ * ref/utils.h.
+ * Upstream repository license expression:
+ * (LicenseRef-SPHINCS-PLUS-Public-Domain OR CC0-1.0 OR 0BSD OR MIT-0)
+ * AND MIT; retain component-specific notices.
+ * See https://github.com/sphincs/sphincsplus/blob/master/LICENSE
+ */
+
 #ifndef SPX_UTILS_H
 #define SPX_UTILS_H
 

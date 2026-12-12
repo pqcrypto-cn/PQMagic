@@ -1,3 +1,16 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Pass hash state and seeds through the shared spx_ctx interface.
+ *   - Adjust includes to the PQMagic shared hash, utility or configuration headers.
+ *
+ * Original: sphincs-alpha/sphincs-a (https://github.com/sphincs-alpha/sphincs-a),
+ * ref/wots.c.
+ * SPHINCS-Alpha is developed by the PQMagic team.
+ * Code reused from SPHINCS+ retains its original license terms
+ * and attribution notices. See the SPHINCS+ license:
+ * https://github.com/sphincs/sphincsplus/blob/master/LICENSE
+ */
+
 #include <stdint.h>
 #include <string.h>
 

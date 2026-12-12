@@ -1,3 +1,14 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt parameter selection and exported symbol namespaces for PQMagic.
+ *   - Use the ETA2 parameter for the second centered-binomial sampler input size.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber),
+ * ref/cbd.c.
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * See https://github.com/pq-crystals/kyber/blob/main/LICENSE
+ */
+
 #include <stdint.h>
 #include "params.h"
 #include "cbd.h"

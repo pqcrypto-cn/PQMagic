@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt the local declarations or calls for shake128_stream_init, shake256_stream_init.
+ *
+ * Original: pq-crystals/dilithium (https://github.com/pq-crystals/dilithium),
+ * ref/symmetric-shake.c.
+ * Upstream license: Public Domain (CC0) OR Apache-2.0 OR GPL-2.0.
+ * See https://github.com/pq-crystals/dilithium/blob/master/LICENSE
+ */
+
 #include <stdint.h>
 #include "params.h"
 #include "symmetric.h"

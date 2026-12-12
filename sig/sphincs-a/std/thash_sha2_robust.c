@@ -1,3 +1,16 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt temporary-buffer declarations for supported C compilers.
+ *   - Size the temporary buffer using the compressed SHA-256 address length.
+ *
+ * Original: sphincs/sphincsplus (https://github.com/sphincs/sphincsplus),
+ * ref/thash_sha2_robust.c.
+ * Upstream repository license expression:
+ * (LicenseRef-SPHINCS-PLUS-Public-Domain OR CC0-1.0 OR 0BSD OR MIT-0)
+ * AND MIT; retain component-specific notices.
+ * See https://github.com/sphincs/sphincsplus/blob/master/LICENSE
+ */
+
 #include <stdint.h>
 #include <string.h>
 

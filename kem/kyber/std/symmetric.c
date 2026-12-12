@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Integrate SM3/SHAKE backend selection and the corresponding hash calls.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber),
+ * ref/symmetric-shake.c.
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * See https://github.com/pq-crystals/kyber/blob/main/LICENSE
+ */
+
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>

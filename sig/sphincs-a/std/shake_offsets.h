@@ -1,3 +1,15 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adjust local macro definitions: SPX_SHAKE.
+ *
+ * Original: sphincs-alpha/sphincs-a (https://github.com/sphincs-alpha/sphincs-a),
+ * ref/shake256_offsets.h.
+ * SPHINCS-Alpha is developed by the PQMagic team.
+ * Code reused from SPHINCS+ retains its original license terms
+ * and attribution notices. See the SPHINCS+ license:
+ * https://github.com/sphincs/sphincsplus/blob/master/LICENSE
+ */
+
 #if !defined( SHAKE_OFFSETS_H_ )
 #define SHAKE_OFFSETS_H_
 

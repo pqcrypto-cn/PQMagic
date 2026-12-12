@@ -1,3 +1,16 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt parameter selection and exported symbol namespaces for PQMagic.
+ *   - Pass hash state and seeds through the shared spx_ctx interface.
+ *
+ * Original: sphincs-alpha/sphincs-a (https://github.com/sphincs-alpha/sphincs-a),
+ * ref/wotsx1.h.
+ * SPHINCS-Alpha is developed by the PQMagic team.
+ * Code reused from SPHINCS+ retains its original license terms
+ * and attribution notices. See the SPHINCS+ license:
+ * https://github.com/sphincs/sphincsplus/blob/master/LICENSE
+ */
+
 #if !defined( WOTSX1_H_ )
 #define WOTSX1_H_ 
 

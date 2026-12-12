@@ -1,3 +1,15 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt parameter selection and exported symbol namespaces for PQMagic.
+ *   - Integrate SM3/SHAKE backend selection and the corresponding hash calls.
+ *   - Adjust includes to the PQMagic shared hash, utility or configuration headers.
+ *
+ * Original: pq-crystals/dilithium (https://github.com/pq-crystals/dilithium),
+ * ref/symmetric.h.
+ * Upstream license: Public Domain (CC0) OR Apache-2.0 OR GPL-2.0.
+ * See https://github.com/pq-crystals/dilithium/blob/master/LICENSE
+ */
+
 #ifndef SYMMETRIC_H
 #define SYMMETRIC_H
 

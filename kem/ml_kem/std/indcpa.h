@@ -1,3 +1,14 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt parameter selection and exported symbol namespaces for PQMagic.
+ *   - Expose caller-supplied randomness in the internal key-generation/encapsulation API.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber),
+ * ref/indcpa.h.
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * See https://github.com/pq-crystals/kyber/blob/main/LICENSE
+ */
+
 #ifndef INDCPA_H
 #define INDCPA_H
 

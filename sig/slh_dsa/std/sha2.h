@@ -1,3 +1,15 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt parameter selection and exported symbol namespaces for PQMagic.
+ *
+ * Original: sphincs/sphincsplus (https://github.com/sphincs/sphincsplus),
+ * ref/sha2.h.
+ * Upstream repository license expression:
+ * (LicenseRef-SPHINCS-PLUS-Public-Domain OR CC0-1.0 OR 0BSD OR MIT-0)
+ * AND MIT; retain component-specific notices.
+ * See https://github.com/sphincs/sphincsplus/blob/master/LICENSE
+ */
+
 #ifndef SPX_SHA2_H
 #define SPX_SHA2_H
 

@@ -1,3 +1,16 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adjust includes to the PQMagic shared hash, utility or configuration headers.
+ *   - Adapt the SPHINCS-Alpha parameter definitions and hash-backend selectors.
+ *
+ * Original: sphincs-alpha/sphincs-a (https://github.com/sphincs-alpha/sphincs-a),
+ * ref/params/sphincsalpha-shake256-128s.h.
+ * SPHINCS-Alpha is developed by the PQMagic team.
+ * Code reused from SPHINCS+ retains its original license terms
+ * and attribution notices. See the SPHINCS+ license:
+ * https://github.com/sphincs/sphincsplus/blob/master/LICENSE
+ */
+
 #ifndef SPX_PARAMS_H
 #define SPX_PARAMS_H
 

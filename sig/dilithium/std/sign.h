@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt the local declarations or calls for DILITHIUM_NAMESPACE, crypto_sign_keypair_internal, crypto_sign_keypair, crypto_sign_signature_internal.
+ *
+ * Original: pq-crystals/dilithium (https://github.com/pq-crystals/dilithium),
+ * ref/sign.h.
+ * Upstream license: Public Domain (CC0) OR Apache-2.0 OR GPL-2.0.
+ * See https://github.com/pq-crystals/dilithium/blob/master/LICENSE
+ */
+
 #ifndef SIGN_H
 #define SIGN_H
 

@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Adapt parameter selection and exported symbol namespaces for PQMagic.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber),
+ * ref/api.h.
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * See https://github.com/pq-crystals/kyber/blob/main/LICENSE
+ */
+
 #ifndef API_H
 #define API_H
 

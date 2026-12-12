@@ -1,3 +1,15 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - Integrate SM3/SHAKE backend selection and the corresponding hash calls.
+ *   - Expose caller-supplied randomness in the internal key-generation/encapsulation API.
+ *   - Adjust includes to the PQMagic shared hash, utility or configuration headers.
+ *
+ * Original: pq-crystals/kyber (https://github.com/pq-crystals/kyber),
+ * ref/indcpa.c.
+ * Upstream license: Public Domain (CC0) OR Apache-2.0.
+ * See https://github.com/pq-crystals/kyber/blob/main/LICENSE
+ */
+
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
