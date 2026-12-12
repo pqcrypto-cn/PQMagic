@@ -1,3 +1,12 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-11: Update reference algorithm regression checks for the hardened implementation. (6c7f559)
+ *
+ * Original: QIMEN-PIKE submission, incorporating PIKE and SQIsign.
+ * Upstream license: Apache-2.0 at kem/qimen-pike/std/LICENSE;
+ * retain component-specific notices and COPYING.LGPL for DPE.
+ */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

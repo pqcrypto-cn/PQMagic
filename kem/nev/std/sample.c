@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-11: Use shared ternary sampling and increase fixed rejection-sampling input. (6c7f559)
+ *
+ * Original: nev NGCC submission reference implementation,
+ * imported into PQMagic in commit 00cca23.
+ * No explicit license for this file was identified in the imported
+ * submission. This modification notice does not assign a new license.
+ */
+
 #include "sample.h"
 #include "../../../utils/ternary_sampler.h"
 

@@ -40,7 +40,7 @@ foreach(MODE IN LISTS RESOLVED_ALPHA_MODES)
 
     if(ENABLE_TEST)
         pqmagic_add_test_module(test_resolved_alpha_${MODE}
-            ${CMAKE_SOURCE_DIR}/sig/reference_test/test_signature.c
+            ${CMAKE_CURRENT_SOURCE_DIR}/test/test_resolved_alpha.c
             $<TARGET_OBJECTS:${TARGET_NAME}_objects> $<TARGET_OBJECTS:randombytes>)
         target_include_directories(test_resolved_alpha_${MODE} PRIVATE ${MODE_DIR})
         target_compile_definitions(test_resolved_alpha_${MODE} PRIVATE

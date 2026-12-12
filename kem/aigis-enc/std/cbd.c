@@ -1,3 +1,11 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2025-01: Update declarations and platform compatibility. (813bdde)
+ *
+ * Original: Aigis implementation by the PQMagic team.
+ * Project license: Apache-2.0; see the repository LICENSE.
+ */
+
 #include<stdio.h>
 #include "cbd.h"
 #if defined(__x86_64__) || defined(_M_X64)

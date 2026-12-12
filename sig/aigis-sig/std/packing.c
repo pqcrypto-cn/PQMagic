@@ -1,3 +1,11 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-10: Validate signature lengths and canonical hint encodings during unpacking. (b036a90)
+ *
+ * Original: Aigis implementation by the PQMagic team.
+ * Project license: Apache-2.0; see the repository LICENSE.
+ */
+
 #include "packing.h"
 #include "params.h"
 #include "poly.h"

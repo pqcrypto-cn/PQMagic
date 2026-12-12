@@ -2457,7 +2457,6 @@ int pqmagic_aigis_enc_4_std_dec(
 
 
 /* Additional algorithm APIs */
-#endif
 
 #define PQMAGIC_AIGIS_ENC_PLUS_1_PUBLICKEYBYTES 656
 #define PQMAGIC_AIGIS_ENC_PLUS_1_SECRETKEYBYTES 1456

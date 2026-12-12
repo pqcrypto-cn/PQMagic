@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-11: Add context-aware signature wrappers and explicit raw-message entry points. (9d04fd7)
+ *
+ * Original: SPHINCS-Alpha by the PQMagic team, adapted from SPHINCS+.
+ * Source: https://github.com/sphincs-alpha/sphincs-a
+ * Retain SPHINCS+ component terms and attribution; see
+ * https://github.com/sphincs/sphincsplus/blob/master/LICENSE
+ */
+
 #ifndef SPX_API_H
 #define SPX_API_H
 

@@ -1,3 +1,12 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-11: Initialize sampling buffers and avoid a full-word mask shift. (6c7f559)
+ *
+ * Original: QIMEN-PIKE submission, incorporating PIKE and SQIsign.
+ * Upstream license: Apache-2.0 at kem/qimen-pike/std/LICENSE;
+ * retain component-specific notices and COPYING.LGPL for DPE.
+ */
+
 #include <intbig.h>
 #include <string.h>
 #include <pike_hash.h>

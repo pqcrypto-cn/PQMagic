@@ -1,3 +1,14 @@
+/*
+ * Modified by PQMagic Dev Team, 2026:
+ *   - Implement incremental SM3/counter expansion, context copies and squeeze.
+ *
+ * Origin: ICCS evaluation helper interfaces distributed with the NGCC
+ * algorithm submissions; shared implementations introduced by PQMagic
+ * in commit 6c7f559. These files are not copied from Kyber.
+ * No explicit upstream license for the submitted helper interfaces was
+ * identified in the imported material; this notice does not relicense it.
+ */
+
 /* Streaming SM3-counter XOF for the ICCS evaluation backends.
  * Each output block is SM3(message || counter_be32), counter starting at one.
  * Context copies and incremental squeeze need no heap allocation.

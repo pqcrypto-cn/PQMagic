@@ -1,3 +1,11 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-12: Introduce or use named half-modulus constants. (d504dce)
+ *
+ * Original: Aigis implementation by the PQMagic team.
+ * Project license: Apache-2.0; see the repository LICENSE.
+ */
+
 #ifndef PARAMS_H
 #define PARAMS_H
 

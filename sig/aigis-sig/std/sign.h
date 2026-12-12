@@ -1,3 +1,11 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2025-02: Align signature function declarations and calls with the PQMagic API. (707bbbb)
+ *
+ * Original: Aigis implementation by the PQMagic team.
+ * Project license: Apache-2.0; see the repository LICENSE.
+ */
+
 #ifndef SIGN_H
 #define SIGN_H
 

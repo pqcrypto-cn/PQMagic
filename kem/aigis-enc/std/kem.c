@@ -1,3 +1,11 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2025-01: Export public entry points through PQMAGIC_EXPORT for Windows. (ca1836c)
+ *
+ * Original: Aigis implementation by the PQMagic team.
+ * Project license: Apache-2.0; see the repository LICENSE.
+ */
+
 #include <string.h>
 #include "api.h"
 #include "params.h"

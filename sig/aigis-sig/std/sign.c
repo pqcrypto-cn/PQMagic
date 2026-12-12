@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-10: Harden signature argument, length and failure handling. (b036a90)
+ *   - 2025-02: Align signature function declarations and calls with the PQMagic API. (707bbbb)
+ *   - 2025-01: Export public entry points through PQMAGIC_EXPORT for Windows. (ca1836c)
+ *
+ * Original: Aigis implementation by the PQMagic team.
+ * Project license: Apache-2.0; see the repository LICENSE.
+ */
+
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>

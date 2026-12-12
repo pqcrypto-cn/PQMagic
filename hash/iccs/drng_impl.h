@@ -1,3 +1,14 @@
+/*
+ * Modified by PQMagic Dev Team, 2026:
+ *   - Implement the submitted SM3 DRNG with stack-only derivation and input checks.
+ *
+ * Origin: ICCS evaluation helper interfaces distributed with the NGCC
+ * algorithm submissions; shared implementations introduced by PQMagic
+ * in commit 6c7f559. These files are not copied from Kyber.
+ * No explicit upstream license for the submitted helper interfaces was
+ * identified in the imported material; this notice does not relicense it.
+ */
+
 /* ICCS SM3 DRNG, with stack-only derivation and defined word rotations. */
 #include "sm3_internal.h"
 

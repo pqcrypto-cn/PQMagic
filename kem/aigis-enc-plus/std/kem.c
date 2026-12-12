@@ -1,3 +1,13 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-11: Harden encapsulation/decapsulation validation and failure handling. (6c7f559)
+ *
+ * Original: aigis-enc-plus NGCC submission reference implementation,
+ * imported into PQMagic in commit 00cca23.
+ * No explicit license for this file was identified in the imported
+ * submission. This modification notice does not assign a new license.
+ */
+
 #include <string.h>
 
 #include "api.h"

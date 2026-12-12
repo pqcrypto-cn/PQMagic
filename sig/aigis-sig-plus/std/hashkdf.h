@@ -1,3 +1,14 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-11: Align the ICCS expansion stream and its callers with the submitted construction. (1835df6)
+ *   - 2026-11: Integrate shared streaming XOF state and update the hash/KDF interface. (6c7f559)
+ *
+ * Original: aigis-sig-plus NGCC submission reference implementation,
+ * imported into PQMagic in commit 00cca23.
+ * No explicit license for this file was identified in the imported
+ * submission. This modification notice does not assign a new license.
+ */
+
 #include <stddef.h>
 #ifndef hashkdf_h
 #define hashkdf_h

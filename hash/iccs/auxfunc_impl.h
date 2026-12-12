@@ -1,3 +1,14 @@
+/*
+ * Modified by PQMagic Dev Team, 2026:
+ *   - Implement the submitted SM3/HMAC helper API without heap allocation.
+ *
+ * Origin: ICCS evaluation helper interfaces distributed with the NGCC
+ * algorithm submissions; shared implementations introduced by PQMagic
+ * in commit 6c7f559. These files are not copied from Kyber.
+ * No explicit upstream license for the submitted helper interfaces was
+ * identified in the imported material; this notice does not relicense it.
+ */
+
 /* Hardened implementation of the ICCS evaluation API. Valid short-input
  * outputs preserve the submitted SM3/HMAC construction. No heap is used.
  */

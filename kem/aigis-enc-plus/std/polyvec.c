@@ -1,3 +1,14 @@
+/*
+ * Modified by PQMagic Dev Team:
+ *   - 2026-12: Introduce or use named half-modulus constants. (d504dce)
+ *   - 2026-12: Replace constant division in polynomial compression with multiply/shift arithmetic. (fc4e590)
+ *
+ * Original: aigis-enc-plus NGCC submission reference implementation,
+ * imported into PQMagic in commit 00cca23.
+ * No explicit license for this file was identified in the imported
+ * submission. This modification notice does not assign a new license.
+ */
+
 #include <stdio.h>
 #include "polyvec.h"
 #include "reduce.h"
