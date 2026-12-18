@@ -6,8 +6,10 @@
   QIMEN-PIKE and ReSolveD-alpha, with per-algorithm CMake `*_MODES` selection
   and `ENABLE_*` toggles.
 - Unified `pqmagic_test` and `pqmagic_bench` tools and saved KAT vectors.
-- SM3 and SHAKE build configurations; algorithm-specific hash variants.
-  SM3 and robust extensions must not be described as FIPS-standard variants.
+- Unified `USE_SHAKE` (now default) and `USE_SM3` hash-backend selection
+  across standard lattice algorithms and the six reference implementations;
+  SLH-DSA and SPHINCS-Alpha select hash variants via `*_MODES`. SM3 and robust
+  extensions must not be described as FIPS-standard variants.
 - SLH-DSA and SPHINCS-Alpha context-aware signature wrappers. Historical raw
   signatures require explicit internal verification; see the README.
 - Division-free polynomial compression/message conversion in Kyber, ML-KEM,

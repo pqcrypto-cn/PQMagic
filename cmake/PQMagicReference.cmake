@@ -52,7 +52,7 @@ endfunction()
 function(pqmagic_add_reference_variant TARGET_NAME NAMESPACE_PREFIX)
     set(options)
     set(oneValueArgs NAMESPACE_HEADER OUTPUT_NAME)
-    set(multiValueArgs SOURCES INCLUDE_DIRECTORIES DEFINITIONS)
+    set(multiValueArgs SOURCES INCLUDE_DIRECTORIES DEFINITIONS EXTRA_OBJECTS)
     cmake_parse_arguments(REF "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
     add_library(${TARGET_NAME}_objects OBJECT ${REF_SOURCES})
@@ -76,7 +76,9 @@ function(pqmagic_add_reference_variant TARGET_NAME NAMESPACE_PREFIX)
     set(SUPPORT_ALG_OBJECT_TARGET ${SUPPORT_ALG_OBJECT_TARGET} PARENT_SCOPE)
 
     if(COMPILE_COMPONENT_LIBRARY)
-        add_library(${TARGET_NAME}_static STATIC $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
+        add_library(${TARGET_NAME}_static STATIC
+            $<TARGET_OBJECTS:${TARGET_NAME}_objects>
+            ${REF_EXTRA_OBJECTS})
         set_target_properties(${TARGET_NAME}_static PROPERTIES OUTPUT_NAME ${REF_OUTPUT_NAME})
     endif()
 endfunction()

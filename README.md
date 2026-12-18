@@ -27,7 +27,7 @@
 | 特性 | 跨平台/架构 高度兼容 | 针对x64（海光）、ARM（飞腾）等定制高性能优化版本 |
 | 源码 | 开源于本仓库及 [Gitee](https://gitee.com/pqcrypto/pqmagic) | 请[联系我们](#联系我们)获取进阶版支持 |
 
-- 标准实现算法均支持国密 SM3 哈希模式（符合国密标准）与 SHAKE 哈希模式（与国际标准无缝衔接）；各 Reference 算法按各自提交规范配置哈希组件。
+- 全部算法均支持国密 SM3 哈希模式（符合国密标准）与 SHAKE / SHA3 哈希模式（与国际标准无缝衔接）。
 - Kyber 和 Dilithium 算法基于 [pq-crystals](https://github.com/pq-crystals) 和 [liboqs](https://github.com/open-quantum-safe/liboqs) 开发。
 - SLH-DSA 算法基于 [SPHINCS+](https://github.com/sphincs/sphincsplus) 开发。
 
@@ -69,8 +69,8 @@ PQMagic-std 和 PQMagic-adv 版本的其余详细测试数据请见官网 https:
 ### 快速构建与运行
 
 ```sh
-# 1. 配置并编译（默认使用 SM3；如需 SHAKE 可添加 -DUSE_SHAKE=ON）
-cmake -S . -B build-cli -DUSE_SHAKE=ON
+# 1. 配置并编译（默认使用 SHAKE / SHA3；如需国密 SM3 可添加 -DUSE_SM3=ON）
+cmake -S . -B build-cli
 cmake --build build-cli -j
 
 # 2. 运行测试与性能基准
@@ -82,16 +82,20 @@ cmake --build build-cli -j
 
 #### 1. 切换底层 Hash 函数
 
-- **SM3（默认）**：
+`USE_SHAKE` / `USE_SM3` 统一控制除 SLH-DSA 与 SPHINCS-Alpha 外全部算法（含 6 个 Reference 参考实现）的底层哈希/XOF 后端；SLH-DSA 与 SPHINCS-Alpha 通过各自的 `*_MODES` 选择 SM3 / SHA2 / SHAKE 变体。
+
+- **SHAKE / SHA3（默认，兼容 FIPS 203 / 204 等国际标准）**：
+
+  ```sh
+  cmake -S . -B build-cli
+  # 或显式指定：
+  cmake -S . -B build-cli -DUSE_SHAKE=ON
+  ```
+
+- **SM3（国密模式）**：
 
   ```sh
   cmake -S . -B build-cli -DUSE_SM3=ON
-  ```
-
-- **SHAKE**：
-
-  ```sh
-  cmake -S . -B build-cli -DUSE_SHAKE=ON
   ```
 
 #### 2. 构建目标开关

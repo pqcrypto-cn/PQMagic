@@ -36,6 +36,8 @@
 #define kdf512 PQMAGIC_NAMESPACE(kdf512)
 #define kdf512_absorb PQMAGIC_NAMESPACE(kdf512_absorb)
 #define kdf512_squeezeblocks PQMAGIC_NAMESPACE(kdf512_squeezeblocks)
+#define kdf_init PQMAGIC_NAMESPACE(kdf_init)
+#define kdf_squeezeblocks PQMAGIC_NAMESPACE(kdf_squeezeblocks)
 #define make_hint PQMAGIC_NAMESPACE(make_hint)
 #define montgomery_reduce PQMAGIC_NAMESPACE(montgomery_reduce)
 #define msig_keygen PQMAGIC_NAMESPACE(msig_keygen)

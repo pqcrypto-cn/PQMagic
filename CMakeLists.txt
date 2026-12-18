@@ -173,20 +173,20 @@ if(
 endif()
 
 ## Hash Function
-#  Default use sm3.
-#  This hash selector do not work for SLH_DSA and SPHINCS_A
+#  Default uses SHAKE.
+#  This hash selector does not apply to SLH_DSA and SPHINCS_A.
 #  Change SLH_DSA_MODES and SPHINCS_A_MODES to select hash mode of SLH_DSA and SPHINCS_A.
-option(USE_SM3 "Use sm3 as hash component." ON)
-option(USE_SHAKE "Use shake as hash component." OFF)
+option(USE_SHAKE "Use shake as hash component." ON)
+option(USE_SM3 "Use sm3 as hash component." OFF)
 
-if(USE_SHAKE)
-    set(USE_SM3 OFF)
+if(USE_SM3)
+    set(USE_SHAKE OFF)
 endif()
 
 if( 
     (USE_SHAKE AND USE_SM3) OR 
     ((NOT USE_SHAKE) AND (NOT USE_SM3)))
-    message(FATAL_ERROR "Choose hash mode by -DUSE_SM3=ON or -DUSE_SHAKE=ON")
+    message(FATAL_ERROR "Choose hash mode by -DUSE_SHAKE=ON or -DUSE_SM3=ON")
 endif()
 
 if(USE_SM3)
@@ -314,6 +314,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
 set(PQMAGIC_SHARED_LIB_IMPORT_NAME "${LIBRARY_PREFIX}pqmagic_${PQMAGIC_VERSION}_import${STATIC_LIB_SUFFIX}")
 endif()
 set(SUPPORT_ALG_OBJECT_TARGET "")
+set(PQMAGIC_EXTRA_OBJECT_TARGETS "")
 set(PQMAGIC_EXTERNAL_LIBRARIES "")
 
 include(cmake/PQMagicCLI.cmake)
@@ -418,6 +419,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 add_library(
     pqmagic_target SHARED 
     ${SUPPORT_ALG_OBJECT_TARGET}
+    ${PQMAGIC_EXTRA_OBJECT_TARGETS}
     $<TARGET_OBJECTS:randombytes>
     $<TARGET_OBJECTS:sm3>
     $<TARGET_OBJECTS:fips202>
@@ -428,6 +430,7 @@ target_link_libraries(pqmagic_target PRIVATE ${PQMAGIC_EXTERNAL_LIBRARIES})
 add_library(
     pqmagic_static_target STATIC 
     ${SUPPORT_ALG_OBJECT_TARGET}
+    ${PQMAGIC_EXTRA_OBJECT_TARGETS}
     $<TARGET_OBJECTS:randombytes>
     $<TARGET_OBJECTS:sm3>
     $<TARGET_OBJECTS:fips202>

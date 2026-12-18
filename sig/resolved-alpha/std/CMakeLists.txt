@@ -28,29 +28,61 @@ set(RESOLVED_ALPHA_CORE_FILES
     SIG_AlgorithmInstance.c
 )
 
+set(RESOLVED_ALPHA_EXTRA_OBJECTS "")
+if(USE_SHAKE)
+    set(RESOLVED_ALPHA_HASH_DEFS WITH_KECCAK_X4)
+    # The bundled XKCP SHA3/SHAKE sources are identical across all parameter
+    # directories; compile them once and share the objects across enabled modes.
+    set(RESOLVED_ALPHA_SHA3_DIR ${CMAKE_CURRENT_SOURCE_DIR}/160f)
+    add_library(resolved_alpha_keccak_objects OBJECT
+        ${RESOLVED_ALPHA_SHA3_DIR}/sha3/KeccakHash.c
+        ${RESOLVED_ALPHA_SHA3_DIR}/sha3/KeccakHashtimes4.c
+        ${RESOLVED_ALPHA_SHA3_DIR}/sha3/KeccakSponge.c
+        ${RESOLVED_ALPHA_SHA3_DIR}/sha3/KeccakSpongetimes4.c
+        ${RESOLVED_ALPHA_SHA3_DIR}/sha3/opt64/KeccakP-1600-opt64.c
+        ${RESOLVED_ALPHA_SHA3_DIR}/sha3/opt64/KeccakP-1600-times4-on1.c
+    )
+    target_include_directories(resolved_alpha_keccak_objects PRIVATE
+        ${RESOLVED_ALPHA_SHA3_DIR}
+        ${RESOLVED_ALPHA_SHA3_DIR}/sha3
+        ${RESOLVED_ALPHA_SHA3_DIR}/sha3/opt64
+    )
+    target_compile_definitions(resolved_alpha_keccak_objects PRIVATE WITH_KECCAK_X4)
+    set(RESOLVED_ALPHA_EXTRA_OBJECTS $<TARGET_OBJECTS:resolved_alpha_keccak_objects>)
+    list(APPEND PQMAGIC_EXTRA_OBJECT_TARGETS ${RESOLVED_ALPHA_EXTRA_OBJECTS})
+    set(PQMAGIC_EXTRA_OBJECT_TARGETS ${PQMAGIC_EXTRA_OBJECT_TARGETS} PARENT_SCOPE)
+else()
+    set(RESOLVED_ALPHA_HASH_DEFS XOF_PSEUDO)
+endif()
+
 foreach(MODE IN LISTS RESOLVED_ALPHA_SELECTED_MODES)
     set(MODE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/${MODE})
     set(MODE_SOURCES "")
     foreach(SOURCE_FILE IN LISTS RESOLVED_ALPHA_CORE_FILES)
         list(APPEND MODE_SOURCES ${MODE_DIR}/${SOURCE_FILE})
     endforeach()
+    set(MODE_INCLUDE_DIRS ${MODE_DIR} ${CMAKE_SOURCE_DIR})
+    if(USE_SHAKE)
+        list(APPEND MODE_INCLUDE_DIRS ${MODE_DIR}/sha3 ${MODE_DIR}/sha3/opt64)
+    endif()
     set(TARGET_NAME resolved_alpha_${MODE})
     set(NAMESPACE_PREFIX pqmagic_resolved_alpha_${MODE}_std_)
     pqmagic_add_reference_variant(${TARGET_NAME} ${NAMESPACE_PREFIX}
         NAMESPACE_HEADER ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h
         OUTPUT_NAME pqmagic_resolved_alpha_${MODE}_std
         SOURCES ${MODE_SOURCES}
-        INCLUDE_DIRECTORIES ${MODE_DIR} ${CMAKE_SOURCE_DIR}
-        DEFINITIONS XOF_PSEUDO PQMAGIC_USE_SYSTEM_RANDOM
+        INCLUDE_DIRECTORIES ${MODE_INCLUDE_DIRS}
+        DEFINITIONS ${RESOLVED_ALPHA_HASH_DEFS} PQMAGIC_USE_SYSTEM_RANDOM
+        EXTRA_OBJECTS ${RESOLVED_ALPHA_EXTRA_OBJECTS}
     )
 
     if(ENABLE_TEST)
         pqmagic_add_test_module(test_resolved_alpha_${MODE}
             ${CMAKE_CURRENT_SOURCE_DIR}/test/test_resolved_alpha.c
             $<TARGET_OBJECTS:${TARGET_NAME}_objects> $<TARGET_OBJECTS:randombytes>)
-        target_include_directories(test_resolved_alpha_${MODE} PRIVATE ${MODE_DIR})
+        target_include_directories(test_resolved_alpha_${MODE} PRIVATE ${MODE_INCLUDE_DIRS})
         target_compile_definitions(test_resolved_alpha_${MODE} PRIVATE
-            XOF_PSEUDO PQMAGIC_USE_SYSTEM_RANDOM PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
+            ${RESOLVED_ALPHA_HASH_DEFS} PQMAGIC_USE_SYSTEM_RANDOM PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
         target_compile_options(test_resolved_alpha_${MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
         set_target_properties(test_resolved_alpha_${MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     endif()

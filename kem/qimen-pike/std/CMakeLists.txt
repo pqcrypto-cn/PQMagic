@@ -89,6 +89,12 @@ foreach(SYMBOL IN LISTS QIMEN_NAMESPACE_SYMBOLS)
 endforeach()
 file(APPEND ${QIMEN_NAMESPACE_HEADER} "#endif\n")
 
+if(USE_SHAKE)
+    set(QIMEN_PIKE_XOF_BACKEND 1)
+else()
+    set(QIMEN_PIKE_XOF_BACKEND 2)
+endif()
+
 function(pqmagic_add_qimen_pike_variant LEVEL FP_SOURCE)
     set(TARGET_NAME qimen_pike_ngcc_${LEVEL})
     set(NAMESPACE_PREFIX pqmagic_qimen_pike_ngcc_${LEVEL}_std_)
@@ -124,15 +130,18 @@ function(pqmagic_add_qimen_pike_variant LEVEL FP_SOURCE)
         ${CMAKE_CURRENT_SOURCE_DIR}/src/quaternion/ref/generic/common
         ${CMAKE_CURRENT_SOURCE_DIR}/src/quaternion/ref/generic/include
     )
-    set(DEFINITIONS
+    set(BASE_DEFINITIONS
         ${QIMEN_ARCH_DEFINITIONS}
-        PIKE_XOF_BACKEND=2
         NGCC_PIKE_LEVEL=${LEVEL}
         ALGORITHM_INSTANCE="NGCC-${LEVEL}"
     )
     if(LEVEL EQUAL 3)
-        list(APPEND DEFINITIONS PIKE_COMPRESSED_SHARED_SECRET_BYTES=64)
+        list(APPEND BASE_DEFINITIONS PIKE_COMPRESSED_SHARED_SECRET_BYTES=64)
     endif()
+    set(DEFINITIONS
+        ${BASE_DEFINITIONS}
+        PIKE_XOF_BACKEND=${QIMEN_PIKE_XOF_BACKEND}
+    )
 
     pqmagic_add_reference_variant(${TARGET_NAME} ${NAMESPACE_PREFIX}
         NAMESPACE_HEADER ${QIMEN_NAMESPACE_HEADER}
@@ -153,17 +162,31 @@ function(pqmagic_add_qimen_pike_variant LEVEL FP_SOURCE)
         set_target_properties(test_qimen_pike_ngcc_${LEVEL} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     endif()
 
-
-
     if(ENABLE_KAT)
-        pqmagic_add_test_module(kat_qimen_pike_ngcc_${LEVEL}
-            test/test_qimen_pike_kat.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
+        # Saved NGCC KAT vectors use the SM3 backend (PIKE_XOF_BACKEND=2).
+        # Reuse library objects under USE_SM3; compile isolated SM3 sources under USE_SHAKE.
+        if(USE_SHAKE)
+            set(KAT_NAMESPACE_PREFIX pqmagic_kat_qimen_pike_ngcc_${LEVEL}_)
+            set(KAT_SOURCES ${LEVEL_SOURCES} test/test_qimen_pike_kat.c)
+        else()
+            set(KAT_NAMESPACE_PREFIX ${NAMESPACE_PREFIX})
+            set(KAT_SOURCES test/test_qimen_pike_kat.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
+        endif()
+        pqmagic_add_test_module(kat_qimen_pike_ngcc_${LEVEL} ${KAT_SOURCES})
         target_include_directories(kat_qimen_pike_ngcc_${LEVEL} PRIVATE ${INCLUDE_DIRECTORIES})
         target_compile_definitions(kat_qimen_pike_ngcc_${LEVEL} PRIVATE
-            ${DEFINITIONS}
-            PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX}
+            ${BASE_DEFINITIONS}
+            PIKE_XOF_BACKEND=2
+            PQMAGIC_NAMESPACE_PREFIX=${KAT_NAMESPACE_PREFIX}
             QIMEN_KAT_FILE="ngcc/qimen-pike/KAT_KEM_NGCC-${LEVEL}.txt")
-        target_compile_options(kat_qimen_pike_ngcc_${LEVEL} PRIVATE -include ${QIMEN_NAMESPACE_HEADER})
+        if(MSVC)
+            target_compile_options(kat_qimen_pike_ngcc_${LEVEL} PRIVATE "/FI${QIMEN_NAMESPACE_HEADER}")
+        else()
+            target_compile_options(kat_qimen_pike_ngcc_${LEVEL} PRIVATE
+                -include ${QIMEN_NAMESPACE_HEADER}
+                -Wno-incompatible-pointer-types-discards-qualifiers
+                -Wno-pointer-sign)
+        endif()
         target_link_libraries(kat_qimen_pike_ngcc_${LEVEL} PRIVATE ${QIMEN_GMP_LIBRARY})
         set_target_properties(kat_qimen_pike_ngcc_${LEVEL} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     endif()

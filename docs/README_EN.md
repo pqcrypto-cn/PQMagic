@@ -29,7 +29,7 @@ This project is developed and maintained by Professor Yu Yu's team from [Shangha
 | Feature | Cross platform/arch, high compatibility | Customized optimization for x64 (Hygon), ARM (FeiTeng), etc. |
 | Source Code | Open-sourced in this repo and [Gitee](https://gitee.com/pqcrypto/pqmagic) | Please [contact us](#contact-us) for advanced support |
 
-- Standard implementations support both SM3 and SHAKE hash modes; Reference implementations use their respective submission hash configurations.
+- All algorithms support both SM3 and SHAKE / SHA3 hash modes.
 - Kyber and Dilithium are based on [pq-crystals](https://github.com/pq-crystals) and [liboqs](https://github.com/open-quantum-safe/liboqs).
 - SLH-DSA is based on [SPHINCS+](https://github.com/sphincs/sphincsplus).
 
@@ -71,8 +71,8 @@ PQMagic uses CMake and builds the shared and static libraries along with two exe
 ### Quick Start
 
 ```sh
-# 1. Configure and build (defaults to SM3; pass -DUSE_SHAKE=ON for SHAKE)
-cmake -S . -B build-cli -DUSE_SHAKE=ON
+# 1. Configure and build (defaults to SHAKE / SHA3; pass -DUSE_SM3=ON for SM3)
+cmake -S . -B build-cli
 cmake --build build-cli -j
 
 # 2. Run tests and benchmarks
@@ -84,16 +84,20 @@ cmake --build build-cli -j
 
 #### 1. Select Hash Function
 
-- **SM3 (default)**:
+`USE_SHAKE` and `USE_SM3` control the underlying hash / XOF backend for all algorithms (including the six reference implementations) except SLH-DSA and SPHINCS-Alpha, which select SM3 / SHA2 / SHAKE via `SLH_DSA_MODES` and `SPHINCS_A_MODES`.
+
+- **SHAKE / SHA3 (default, interoperable with FIPS 203 / 204)**:
+
+  ```sh
+  cmake -S . -B build-cli
+  # Or explicitly:
+  cmake -S . -B build-cli -DUSE_SHAKE=ON
+  ```
+
+- **SM3**:
 
   ```sh
   cmake -S . -B build-cli -DUSE_SM3=ON
-  ```
-
-- **SHAKE**:
-
-  ```sh
-  cmake -S . -B build-cli -DUSE_SHAKE=ON
   ```
 
 #### 2. Build Target Toggles

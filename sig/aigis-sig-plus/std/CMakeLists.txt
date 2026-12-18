@@ -19,6 +19,13 @@ set(AIGIS_SIG_PLUS_SOURCES
     sign.c polyvec.c packing.c poly.c reduce.c ntt.c rounding.c fips202.c
     hashkdf.c auxfunc.c pspm.c randombytes.c
 )
+if(USE_SHAKE)
+    set(AIGIS_SIG_PLUS_HASH_DEF USE_SHA3)
+    set(AIGIS_SIG_PLUS_TEST_EXTRA_SOURCES "")
+else()
+    set(AIGIS_SIG_PLUS_HASH_DEF USE_ICCS)
+    set(AIGIS_SIG_PLUS_TEST_EXTRA_SOURCES drng.c)
+endif()
 set(AIGIS_SIG_PLUS_SOURCE_PATHS "")
 foreach(SOURCE_FILE IN LISTS AIGIS_SIG_PLUS_SOURCES)
     list(APPEND AIGIS_SIG_PLUS_SOURCE_PATHS ${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE_FILE})
@@ -40,14 +47,15 @@ foreach(MODE IN LISTS AIGIS_SIG_PLUS_SELECTED_MODES)
         OUTPUT_NAME pqmagic_aigis_sig_plus_${MODE}_std
         SOURCES ${AIGIS_SIG_PLUS_SOURCE_PATHS}
         INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR}
-        DEFINITIONS PARAMS=${MODE} USE_SHA3
+        DEFINITIONS PARAMS=${MODE} ${AIGIS_SIG_PLUS_HASH_DEF}
     )
 
     if(ENABLE_TEST)
         pqmagic_add_test_module(test_aigis_sig_plus_${MODE}
-            test/test_aigis_sig_plus.c SIG_AlgorithmInstance.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
+            test/test_aigis_sig_plus.c SIG_AlgorithmInstance.c
+            ${AIGIS_SIG_PLUS_TEST_EXTRA_SOURCES} $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
         target_include_directories(test_aigis_sig_plus_${MODE} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-        target_compile_definitions(test_aigis_sig_plus_${MODE} PRIVATE PARAMS=${MODE} USE_SHA3
+        target_compile_definitions(test_aigis_sig_plus_${MODE} PRIVATE PARAMS=${MODE} ${AIGIS_SIG_PLUS_HASH_DEF}
             PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
         target_compile_options(test_aigis_sig_plus_${MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
         set_target_properties(test_aigis_sig_plus_${MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})

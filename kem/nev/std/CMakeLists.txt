@@ -19,6 +19,11 @@ set(NEV_SOURCES
     poly.c ntt.c owpke.c verify.c sample.c pack.c cca.c cpa.c
     symmetrics/hashkdf.c symmetrics/fips202.c symmetrics/auxfunc.c randombytes.c
 )
+if(USE_SHAKE)
+    set(NEV_HASH_DEF USE_SHA3)
+else()
+    set(NEV_HASH_DEF USE_ICCS)
+endif()
 set(NEV_SOURCE_PATHS "")
 foreach(SOURCE_FILE IN LISTS NEV_SOURCES)
     list(APPEND NEV_SOURCE_PATHS ${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE_FILE})
@@ -48,15 +53,15 @@ foreach(NEV_MODE IN LISTS NEV_SELECTED_MODES)
         OUTPUT_NAME pqmagic_nev_${NEV_MODE}_std
         SOURCES ${NEV_SOURCE_PATHS}
         INCLUDE_DIRECTORIES ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/symmetrics
-        DEFINITIONS PARAMS=${NEV_PARAM} USE_SHA3
+        DEFINITIONS PARAMS=${NEV_PARAM} ${NEV_HASH_DEF}
     )
 
     if(ENABLE_TEST)
         pqmagic_add_test_module(test_nev_${NEV_MODE}
             test/test_nev.c kat_test/KEM_AlgorithmInstance.c $<TARGET_OBJECTS:${TARGET_NAME}_objects>)
-        target_include_directories(test_nev_${NEV_MODE} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+        target_include_directories(test_nev_${NEV_MODE} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/symmetrics)
         target_compile_definitions(test_nev_${NEV_MODE} PRIVATE
-            PARAMS=${NEV_PARAM} USE_SHA3 PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
+            PARAMS=${NEV_PARAM} ${NEV_HASH_DEF} PQMAGIC_NAMESPACE_PREFIX=${NAMESPACE_PREFIX})
         target_compile_options(test_nev_${NEV_MODE} PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/namespace.h)
         set_target_properties(test_nev_${NEV_MODE} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     endif()
