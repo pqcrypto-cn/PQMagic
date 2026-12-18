@@ -12,7 +12,42 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+include_guard(GLOBAL)
 include(CMakeParseArguments)
+
+# Validate and normalize a user-selected mode list against an algorithm's
+# supported modes. Matching is case-insensitive and treats '-' and '_'
+# interchangeably so CLI --list names and CMake mode names both work.
+function(pqmagic_resolve_reference_modes OUT_VAR ALGORITHM_NAME SELECTED_VAR ALLOWED_MODES)
+    set(requested_modes "${${SELECTED_VAR}}")
+    if(NOT requested_modes)
+        message(FATAL_ERROR "${ALGORITHM_NAME}: ${SELECTED_VAR} must not be empty. Supported modes: ${ALLOWED_MODES}")
+    endif()
+
+    set(resolved_modes "")
+    foreach(raw_mode IN LISTS requested_modes)
+        string(TOLOWER "${raw_mode}" normalized_raw)
+        string(REPLACE "-" "_" normalized_raw "${normalized_raw}")
+        set(matched_mode "")
+        foreach(allowed_mode IN LISTS ALLOWED_MODES)
+            string(TOLOWER "${allowed_mode}" normalized_allowed)
+            string(REPLACE "-" "_" normalized_allowed "${normalized_allowed}")
+            if(normalized_raw STREQUAL normalized_allowed)
+                set(matched_mode "${allowed_mode}")
+                break()
+            endif()
+        endforeach()
+        if(NOT matched_mode)
+            message(FATAL_ERROR "${ALGORITHM_NAME}: unsupported mode '${raw_mode}' in ${SELECTED_VAR}. Supported modes: ${ALLOWED_MODES}")
+        endif()
+        list(FIND resolved_modes "${matched_mode}" existing_index)
+        if(existing_index EQUAL -1)
+            list(APPEND resolved_modes "${matched_mode}")
+        endif()
+    endforeach()
+
+    set(${OUT_VAR} "${resolved_modes}" PARENT_SCOPE)
+endfunction()
 
 function(pqmagic_add_reference_variant TARGET_NAME NAMESPACE_PREFIX)
     set(options)

@@ -15,14 +15,20 @@
 include(${CMAKE_SOURCE_DIR}/cmake/PQMagicReference.cmake)
 add_compile_options(${PQMAGIC_REFERENCE_WARNING_OPTIONS})
 
-set(RESOLVED_ALPHA_MODES 160f 160s 256f 256s 384f 384s 512f 512s)
+set(RESOLVED_ALPHA_ALLOWED_MODES 160f 160s 256f 256s 384f 384s 512f 512s)
+pqmagic_resolve_reference_modes(
+    RESOLVED_ALPHA_SELECTED_MODES
+    "ReSolveD-alpha"
+    RESOLVED_ALPHA_MODES
+    "${RESOLVED_ALPHA_ALLOWED_MODES}"
+)
 set(RESOLVED_ALPHA_CORE_FILES
     bavc.c enc.c prg.c fields.c instances.c quicksilver.c rsd.c random_oracle.c
     tccr.c universal_hashing.c utils.c voleith_impl.c vole.c auxfunc.c
     SIG_AlgorithmInstance.c
 )
 
-foreach(MODE IN LISTS RESOLVED_ALPHA_MODES)
+foreach(MODE IN LISTS RESOLVED_ALPHA_SELECTED_MODES)
     set(MODE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/${MODE})
     set(MODE_SOURCES "")
     foreach(SOURCE_FILE IN LISTS RESOLVED_ALPHA_CORE_FILES)

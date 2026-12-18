@@ -12,6 +12,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+include(${CMAKE_SOURCE_DIR}/cmake/PQMagicReference.cmake)
+
 find_path(QIMEN_GMP_INCLUDE_DIR gmp.h REQUIRED)
 find_library(QIMEN_GMP_LIBRARY gmp REQUIRED)
 add_compile_options(${PQMAGIC_REFERENCE_WARNING_OPTIONS})
@@ -169,9 +171,22 @@ function(pqmagic_add_qimen_pike_variant LEVEL FP_SOURCE)
     set(SUPPORT_ALG_OBJECT_TARGET ${SUPPORT_ALG_OBJECT_TARGET} PARENT_SCOPE)
 endfunction()
 
-pqmagic_add_qimen_pike_variant(1 fp_p479.c)
-pqmagic_add_qimen_pike_variant(2 fp_p765.c)
-pqmagic_add_qimen_pike_variant(3 fp_p1534.c)
+set(QIMEN_PIKE_ALLOWED_MODES ngcc-1 ngcc-2 ngcc-3)
+pqmagic_resolve_reference_modes(
+    QIMEN_PIKE_SELECTED_MODES
+    "QIMEN-PIKE"
+    QIMEN_PIKE_MODES
+    "${QIMEN_PIKE_ALLOWED_MODES}"
+)
+
+set(QIMEN_PIKE_FP_SOURCE_ngcc-1 fp_p479.c)
+set(QIMEN_PIKE_FP_SOURCE_ngcc-2 fp_p765.c)
+set(QIMEN_PIKE_FP_SOURCE_ngcc-3 fp_p1534.c)
+
+foreach(MODE IN LISTS QIMEN_PIKE_SELECTED_MODES)
+    string(REPLACE "ngcc-" "" LEVEL "${MODE}")
+    pqmagic_add_qimen_pike_variant(${LEVEL} ${QIMEN_PIKE_FP_SOURCE_${MODE}})
+endforeach()
 
 set(SUPPORT_ALG_OBJECT_TARGET ${SUPPORT_ALG_OBJECT_TARGET} PARENT_SCOPE)
 list(APPEND PQMAGIC_EXTERNAL_LIBRARIES ${QIMEN_GMP_LIBRARY})

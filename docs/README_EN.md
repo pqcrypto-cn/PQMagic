@@ -1,53 +1,57 @@
 # PQMagic
 
-[PQMagic](https://pqcrypto.dev/) (Post-Quantum Magic) is the first **high-performance post-quantum cryptographic algorithm library** that supports both the [FIPS 203 204 205](https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved) standards in China, and it supports the higher performance PQC algorithms designed by us: **Aigis-Enc、Aigis-Sig** ([PKC 2020]((https://eprint.iacr.org/2019/510))) and **SPHINCS-Alpha** ([CRYPTO 2023](https://eprint.iacr.org/2022/059)). PQMagic has implemented cryptographic modifications to the **Hash Function Components** of all algorithms, better aligning with Chinese standards while seamlessly integrating with international standards.
+[简体中文](../README.md) | English
 
-This project is developed and maintained by Professor Yu Yu's team from the [Shanghai Jiao Tong University](https://crypto.sjtu.edu.cn/lab/) and the [Shanghai Qi Zhi Institute](https://sqz.ac.cn/password-48) and Professor Juanru Li's team from the [East China Normal University](https://faculty.ecnu.edu.cn/_s54/ljr2/main.psp). It aims to provide secure and **high-performance** PQC algorithms, offers solutions for post-quantum cryptography migration in various scenarios.
+**Current version: v1.1.0** · [Release Notes](../CHANGELOG.md) · [API Guide](API.md) · [Test Report](../reports/1.1.0/README.md) · [Third-party Notices](../NOTICE) · [Release Process](RELEASE_PROCESS.md)
+
+[PQMagic](https://pqcrypto.dev/) (Post-Quantum Magic) is the first **high-performance post-quantum cryptographic algorithm library** in China that supports the [FIPS 203 204 205](https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved) standards, alongside the higher-performance PQC algorithms designed by our team: **Aigis-Enc, Aigis-Sig** ([PKC 2020](https://eprint.iacr.org/2019/510)) and **SPHINCS-Alpha** ([CRYPTO 2023](https://eprint.iacr.org/2022/059)), as well as reference implementations of **Aigis-Enc+, Aigis-Sig+, NEV, NEV-AKE, QIMEN-PIKE, and ReSolveD-alpha**. PQMagic adapts the underlying **Hash Function Components** of standard algorithms to support Chinese commercial cryptography standards while seamlessly integrating with international standards.
+
+This project is developed and maintained by Professor Yu Yu's team from [Shanghai Jiao Tong University](https://crypto.sjtu.edu.cn/lab/) and [Shanghai Qi Zhi Institute](https://sqz.ac.cn/password-48), together with Professor Juanru Li's team from [East China Normal University](https://faculty.ecnu.edu.cn/_s54/ljr2/main.psp). It aims to provide secure, **high-performance** PQC algorithms and solutions for post-quantum cryptography migration in various scenarios.
 
 ## Version Support
 
-| Version     | PQMagic-std  | PQMagic-adv |
-| :---------: | :----------: | :---------: |
-| ML-KEM (FIPS 203)    |  ✅          |  ✅                  |
-| Kyber       |  ✅          |  ✅                  |
-| Aigis-enc |  ✅          |  ✅                  |
+| Version | PQMagic-std | PQMagic-adv |
+| :-----: | :---------: | :---------: |
+| ML-KEM (FIPS 203) | ✅ | ✅ |
+| Kyber | ✅ | ✅ |
+| Aigis-enc | ✅ | ✅ |
 | Aigis-Enc+ (Reference) | ✅ | — |
 | NEV (Reference) | ✅ | — |
 | QIMEN-PIKE (Reference) | ✅ | — |
 | NEV-AKE (Reference, key exchange) | ✅ | — |
-| ML-DSA (FIPS 204)    |  ✅          |  ✅                  |
-| SLH-DSA (FIPS 205)   |  ✅          |  ✅                  |
-| Dilithium   |  ✅          |  ✅                  |
-| Aigis-sig   |  ✅          |  ✅                  |
+| ML-DSA (FIPS 204) | ✅ | ✅ |
+| SLH-DSA (FIPS 205) | ✅ | ✅ |
+| Dilithium | ✅ | ✅ |
+| Aigis-sig | ✅ | ✅ |
 | Aigis-Sig+ (Reference) | ✅ | — |
 | ReSolveD-alpha (Reference) | ✅ | — |
-| SPHINCS-Alpha |  ✅          |  ✅                  |
-| Feature     | Cross platform/arch, high compatibility | Customized optimization for x64 (Hygon), ARM (FeiTeng), etc. |
-| Source Code |  Open-sourced in this repo and [gitee](https://gitee.com/pqcrypto/pqmagic) | Please [contact us](#contact-us) for advanced support |
+| SPHINCS-Alpha | ✅ | ✅ |
+| Feature | Cross platform/arch, high compatibility | Customized optimization for x64 (Hygon), ARM (FeiTeng), etc. |
+| Source Code | Open-sourced in this repo and [Gitee](https://gitee.com/pqcrypto/pqmagic) | Please [contact us](#contact-us) for advanced support |
 
-- All algorithms support both SM3 hash mode and SHAKE hash mode.
-- Kyber and Dilithium are based on [pq-crystals](https://github.com/pq-crystals) and [liboqs](https://github.com/open-quantum-safe/liboqs) project.
-- SLH-DSA is based on [SPHINCS+](https://github.com/sphincs/sphincsplus)
+- Standard implementations support both SM3 and SHAKE hash modes; Reference implementations use their respective submission hash configurations.
+- Kyber and Dilithium are based on [pq-crystals](https://github.com/pq-crystals) and [liboqs](https://github.com/open-quantum-safe/liboqs).
+- SLH-DSA is based on [SPHINCS+](https://github.com/sphincs/sphincsplus).
 
 ## Benchmark
 
 PQMagic outperforms the current leading open-source implementation, liboqs, with approximately a **2x improvement** in performance.
 
 ### Platform
-  
-  | Platform | CPU               | OS        |
-  |:--------:|:-----------------:|:---------:|
-  | X86      | AMD Ryzen 5 9600x  | Debian 12 |
+
+| Platform | CPU | OS |
+| :------: | :-: | :-: |
+| X86 | AMD Ryzen 5 9600x | Debian 12 |
 
 ### ML-DSA-87
 
-  ![ML-DSA-87](figure/PQMagic-performance-ml-dsa-87.png)
-  
+![ML-DSA-87](../figure/PQMagic-performance-ml-dsa-87.png)
+
 ### ML-KEM-1024
 
-  ![ML-KEM-1024](figure/PQMagic-performance-ml-kem-1024.png)
+![ML-KEM-1024](../figure/PQMagic-performance-ml-kem-1024.png)
 
-Please refer to our website (https://pqcrypto.dev/benchmarking/) to see more details about performance of PQMagic-std and PQMagic-adv.
+Please refer to our website (https://pqcrypto.dev/benchmarking/) to see more details about the performance of PQMagic-std and PQMagic-adv.
 
 ## Usage
 
@@ -90,18 +94,18 @@ Algorithm names are case-insensitive; both `aigis-sig+` and `aigis-sig-plus` wor
 
 To install, set `-DCMAKE_INSTALL_PREFIX=/path/to/install` when first configuring a new build directory, then run `cmake --install build-cli`. Programs go in `bin/`, libraries in `lib/`, headers in `include/`, and vectors in `share/pqmagic/test_vectors/`. Neither program needs Python at runtime. Use `pqmagic_test --vectors DIR` to select another vector location.
 
-KAT files are grouped by algorithm under `test_vectors/`, with hash and parameter in the filename, such as `ml-kem/sm3-768.txt` and `ml-kem/fips202-768.txt`. Current NGCC vectors stay under `ngcc/`. SM3 / robust variants of SLH-DSA and SPHINCS-A use PQMagic-generated `pqmagic-<parameter>.txt` files, included in the KAT results. Each file identifies the source commit and expected-output format. The [KAT guide](test_vectors/README.md) documents sources and revisions.
+KAT files are grouped by algorithm under `test_vectors/`, with hash and parameter in the filename, such as `ml-kem/sm3-768.txt` and `ml-kem/fips202-768.txt`. Current NGCC vectors stay under `ngcc/`. SM3 / robust variants of SLH-DSA and SPHINCS-A use PQMagic-generated `pqmagic-<parameter>.txt` files, included in the KAT results. Each file identifies the source commit and expected-output format. The [KAT guide](../test_vectors/README.md) documents sources and revisions.
 
 - Select hash function
 
-  - Default use SM3 or using:
+  - Default uses SM3, or select it explicitly:
 
     ```bash
     cmake -S . -B build-cli -DUSE_SM3=ON
     ```
 
-  - Choose SHAKE by using following command:
-  
+  - Choose SHAKE with:
+
     ```bash
     cmake -S . -B build-cli -DUSE_SHAKE=ON
     ```
@@ -109,26 +113,35 @@ KAT files are grouped by algorithm under `test_vectors/`, with hash and paramete
 - Specify the parameters of algorithms:
 
   ```bash
-  cmake -S . -B build-cli -DML_KEM_MODES=768 -DENABLE_NEV=OFF
+  cmake -S . -B build-cli -DML_KEM_MODES=768 -DNEV_MODES="512_769_c;1024_1409" -DENABLE_QIMEN_PIKE=OFF
   ```
-  
+
   CMake cache variables select algorithm modes; all listed modes are built by default. Separate multiple values with semicolons (quote the argument in shells that treat semicolons specially).
 
-  | Algorithm | Variable | Available values / default |
-  | --- | --- | --- |
-  | ML-KEM | `ML_KEM_MODES` | `512,768,1024` |
-  | Kyber | `KYBER_MODES` | `2,3,4` |
-  | Aigis-Enc | `AIGIS_ENC_MODES` | `1,2,3,4` |
-  | ML-DSA | `ML_DSA_MODES` | `44,65,87` |
-  | Dilithium | `DILITHIUM_MODES` | `2,3,5` |
-  | Aigis-Sig | `AIGIS_SIG_MODES` | `1,2,3` |
-  | SLH-DSA | `SLH_DSA_MODES` | SM3 128f/128s and SHA2/SHAKE 128/192/256f/s |
-  | SPHINCS-Alpha | `SPHINCS_A_MODES` | SM3 128f/128s and SHA2/SHAKE 128/192/256f/s |
+  | Algorithm | Type | Variable | Available values / default |
+  | --- | --- | --- | --- |
+  | ML-KEM | KEM | `ML_KEM_MODES` | `512`, `768`, `1024` |
+  | Kyber | KEM | `KYBER_MODES` | `2`, `3`, `4` |
+  | Aigis-Enc | KEM | `AIGIS_ENC_MODES` | `1`, `2`, `3`, `4` |
+  | Aigis-Enc+ (Reference) | KEM | `AIGIS_ENC_PLUS_MODES` | `1`, `2`, `3` |
+  | NEV (Reference) | KEM | `NEV_MODES` | `512_769_c`, `1024_769_c`, `2048_769_c`, `512_1409`, `1024_1409`, `2048_1409`, `512_3329`, `1024_3329`, `2048_3329`, `512_769`, `1024_769`, `2048_769` |
+  | QIMEN-PIKE (Reference) | KEM | `QIMEN_PIKE_MODES` | `ngcc-1`, `ngcc-2`, `ngcc-3` |
+  | NEV-AKE (Reference) | KEX | `NEV_AKE_MODES` | `512_769_c`, `1024_769_c`, `2048_769_c`, `512_1409`, `1024_1409`, `2048_1409`, `512_769`, `1024_769`, `2048_769` |
+  | ML-DSA | SIG | `ML_DSA_MODES` | `44`, `65`, `87` |
+  | Dilithium | SIG | `DILITHIUM_MODES` | `2`, `3`, `5` |
+  | Aigis-Sig | SIG | `AIGIS_SIG_MODES` | `1`, `2`, `3` |
+  | Aigis-Sig+ (Reference) | SIG | `AIGIS_SIG_PLUS_MODES` | `1`, `2`, `3` |
+  | ReSolveD-alpha (Reference) | SIG | `RESOLVED_ALPHA_MODES` | `160f`, `160s`, `256f`, `256s`, `384f`, `384s`, `512f`, `512s` |
+  | SLH-DSA | SIG | `SLH_DSA_MODES` | `slh-dsa-sm3-{128f,128s}`, `slh-dsa-{sha2,shake}-{128,192,256}{f,s}` |
+  | SPHINCS-Alpha | SIG | `SPHINCS_A_MODES` | `sphincs-a-sm3-{128f,128s}`, `sphincs-a-{sha2,shake}-{128,192,256}{f,s}` |
 
-  `SLH_DSA_THASH` and `SPHINCS_A_THASH` select `robust` or `simple` (both included by default). Disable each algorithm using its corresponding `ENABLE_...` option; all default to `ON`: `ENABLE_ML_KEM`, `ENABLE_KYBER`, `ENABLE_AIGIS_ENC`, `ENABLE_ML_DSA`, `ENABLE_SLH_DSA`, `ENABLE_DILITHIUM`, `ENABLE_AIGIS_SIG`, `ENABLE_SPHINCS_A`, `ENABLE_AIGIS_ENC_PLUS`, `ENABLE_NEV`, `ENABLE_QIMEN_PIKE`, `ENABLE_NEV_AKE`, `ENABLE_AIGIS_SIG_PLUS`, and `ENABLE_RESOLVED_ALPHA`.
+  Mode matching for the six reference implementations (`AIGIS_ENC_PLUS_MODES`, `NEV_MODES`, `QIMEN_PIKE_MODES`, `NEV_AKE_MODES`, `AIGIS_SIG_PLUS_MODES`, `RESOLVED_ALPHA_MODES`) is case-insensitive and treats `-` and `_` interchangeably (so names shown by `--list`, such as `512-769-c` or `ngcc_1`, are also accepted).
+
+  `SLH_DSA_THASH` and `SPHINCS_A_THASH` select `robust` or `simple` (both included by default). Disable each algorithm using its corresponding `ENABLE_...` option; all default to `ON`: `ENABLE_ML_KEM`, `ENABLE_KYBER`, `ENABLE_AIGIS_ENC`, `ENABLE_AIGIS_ENC_PLUS`, `ENABLE_NEV`, `ENABLE_QIMEN_PIKE`, `ENABLE_NEV_AKE`, `ENABLE_ML_DSA`, `ENABLE_SLH_DSA`, `ENABLE_DILITHIUM`, `ENABLE_AIGIS_SIG`, `ENABLE_AIGIS_SIG_PLUS`, `ENABLE_RESOLVED_ALPHA`, and `ENABLE_SPHINCS_A`.
 
   `NEV-AKE` is an authenticated key-exchange protocol in `kex/nev-ake/std`; QIMEN-PIKE is a KEM in `kem/qimen-pike/std`. Other added KEMs are under `kem/`, and signature algorithms are under `sig/`. The generated `--list` output shows the algorithms and parameter sets available in a build.
-  - See [vector sources and coverage](test_vectors/README.md). For automation, run `ctest --test-dir build-cli --output-on-failure -j 4`; every algorithm check uses the same `pqmagic_test` executable.
+
+  - See [vector sources and coverage](../test_vectors/README.md). For automation, run `ctest --test-dir build-cli --output-on-failure -j 4`; every algorithm check uses the same `pqmagic_test` executable.
 
 ## Signature contexts
 

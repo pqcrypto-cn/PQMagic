@@ -24,14 +24,22 @@ foreach(SOURCE_FILE IN LISTS NEV_AKE_SOURCES)
     list(APPEND NEV_AKE_SOURCE_PATHS ${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE_FILE})
 endforeach()
 
-set(NEV_AKE_MODES
+# Mode order defines the 1-based PARAMS selector in params.h.
+set(NEV_AKE_ALL_MODES
     512_769_c 1024_769_c 2048_769_c
     512_1409 1024_1409 2048_1409
     512_769 1024_769 2048_769
 )
+pqmagic_resolve_reference_modes(
+    NEV_AKE_SELECTED_MODES
+    "NEV-AKE"
+    NEV_AKE_MODES
+    "${NEV_AKE_ALL_MODES}"
+)
 
-set(NEV_AKE_PARAM 1)
-foreach(NEV_AKE_MODE IN LISTS NEV_AKE_MODES)
+foreach(NEV_AKE_MODE IN LISTS NEV_AKE_SELECTED_MODES)
+    list(FIND NEV_AKE_ALL_MODES "${NEV_AKE_MODE}" NEV_AKE_MODE_INDEX)
+    math(EXPR NEV_AKE_PARAM "${NEV_AKE_MODE_INDEX} + 1")
     set(TARGET_NAME nev_ake_${NEV_AKE_MODE})
     set(NAMESPACE_PREFIX pqmagic_nev_ake_${NEV_AKE_MODE}_std_)
     pqmagic_add_reference_variant(${TARGET_NAME} ${NAMESPACE_PREFIX}
@@ -68,7 +76,6 @@ foreach(NEV_AKE_MODE IN LISTS NEV_AKE_MODES)
             -Wno-incompatible-pointer-types-discards-qualifiers -Wno-pointer-sign)
         set_target_properties(${KAT_TARGET} PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     endif()
-    math(EXPR NEV_AKE_PARAM "${NEV_AKE_PARAM} + 1")
 endforeach()
 
 set(SUPPORT_ALG_OBJECT_TARGET ${SUPPORT_ALG_OBJECT_TARGET} PARENT_SCOPE)

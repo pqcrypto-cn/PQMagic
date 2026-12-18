@@ -24,7 +24,15 @@ foreach(SOURCE_FILE IN LISTS AIGIS_SIG_PLUS_SOURCES)
     list(APPEND AIGIS_SIG_PLUS_SOURCE_PATHS ${CMAKE_CURRENT_SOURCE_DIR}/${SOURCE_FILE})
 endforeach()
 
-foreach(MODE 1 2 3)
+set(AIGIS_SIG_PLUS_ALLOWED_MODES 1 2 3)
+pqmagic_resolve_reference_modes(
+    AIGIS_SIG_PLUS_SELECTED_MODES
+    "Aigis-Sig+"
+    AIGIS_SIG_PLUS_MODES
+    "${AIGIS_SIG_PLUS_ALLOWED_MODES}"
+)
+
+foreach(MODE IN LISTS AIGIS_SIG_PLUS_SELECTED_MODES)
     set(TARGET_NAME aigis_sig_plus_${MODE})
     set(NAMESPACE_PREFIX pqmagic_aigis_sig_plus_${MODE}_std_)
     pqmagic_add_reference_variant(${TARGET_NAME} ${NAMESPACE_PREFIX}

@@ -15,7 +15,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 # PQMagic version.
-project(PQMagic VERSION 1.0.0 LANGUAGES C)
+project(PQMagic VERSION 1.1.0 LANGUAGES C)
 
 enable_testing()
 
@@ -83,10 +83,26 @@ endif()
 set(DEFAULT_KYBER_MODES 2 3 4 CACHE STRING "All modes for Kyber algorithm")
 set(DEFAULT_ML_KEM_MODES 512 768 1024 CACHE STRING "All modes for ML-KEM algorithm (FIPS 203)")
 set(DEFAULT_AIGIS_ENC_MODES 1 2 3 4 CACHE STRING "All modes for Aigis-enc algorithm")
+set(DEFAULT_AIGIS_ENC_PLUS_MODES 1 2 3 CACHE STRING "All modes for Aigis-Enc+ algorithm")
+set(DEFAULT_NEV_MODES
+    512_769_c 1024_769_c 2048_769_c
+    512_1409 1024_1409 2048_1409
+    512_3329 1024_3329 2048_3329
+    512_769 1024_769 2048_769
+    CACHE STRING "All modes for NEV algorithm")
+set(DEFAULT_QIMEN_PIKE_MODES ngcc-1 ngcc-2 ngcc-3 CACHE STRING "All modes for QIMEN-PIKE algorithm")
+## KEX
+set(DEFAULT_NEV_AKE_MODES
+    512_769_c 1024_769_c 2048_769_c
+    512_1409 1024_1409 2048_1409
+    512_769 1024_769 2048_769
+    CACHE STRING "All modes for NEV-AKE algorithm")
 ## SIG
 set(DEFAULT_DILITHIUM_MODES 2 3 5 CACHE STRING "All modes for Dilithium algorithm")
 set(DEFAULT_ML_DSA_MODES 44 65 87 CACHE STRING "All modes for ML-DSA algorithm (FIPS 204)")
 set(DEFAULT_AIGIS_SIG_MODES 1 2 3 CACHE STRING "All modes for Aigis-sig algorithm")
+set(DEFAULT_AIGIS_SIG_PLUS_MODES 1 2 3 CACHE STRING "All modes for Aigis-Sig+ algorithm")
+set(DEFAULT_RESOLVED_ALPHA_MODES 160f 160s 256f 256s 384f 384s 512f 512s CACHE STRING "All modes for ReSolveD-alpha algorithm")
 set(DEFAULT_SLH_DSA_MODES 
     slh-dsa-sm3-128f slh-dsa-sm3-128s 
     slh-dsa-sha2-128f slh-dsa-sha2-128s slh-dsa-sha2-192f slh-dsa-sha2-192s slh-dsa-sha2-256f slh-dsa-sha2-256s 
@@ -104,10 +120,17 @@ set(DEFAULT_THASH robust simple CACHE STRING "All thash modes for SLH-DSA (FIPS 
 set(KYBER_MODES ${DEFAULT_KYBER_MODES} CACHE STRING "Selected mode(s) for Kyber algorithm")
 set(ML_KEM_MODES ${DEFAULT_ML_KEM_MODES} CACHE STRING "Selected mode(s) for ML-KEM algorithm (FIPS 203)")
 set(AIGIS_ENC_MODES ${DEFAULT_AIGIS_ENC_MODES} CACHE STRING "Selected mode(s) for Aigis-enc algorithm")
+set(AIGIS_ENC_PLUS_MODES ${DEFAULT_AIGIS_ENC_PLUS_MODES} CACHE STRING "Selected mode(s) for Aigis-Enc+ algorithm")
+set(NEV_MODES ${DEFAULT_NEV_MODES} CACHE STRING "Selected mode(s) for NEV algorithm")
+set(QIMEN_PIKE_MODES ${DEFAULT_QIMEN_PIKE_MODES} CACHE STRING "Selected mode(s) for QIMEN-PIKE algorithm")
+## KEX
+set(NEV_AKE_MODES ${DEFAULT_NEV_AKE_MODES} CACHE STRING "Selected mode(s) for NEV-AKE algorithm")
 ## SIG
 set(DILITHIUM_MODES ${DEFAULT_DILITHIUM_MODES} CACHE STRING "Selected mode(s) for Dilithium algorithm")
 set(ML_DSA_MODES ${DEFAULT_ML_DSA_MODES} CACHE STRING "Selected mode(s) for ML-DSA algorithm (FIPS 204)")
 set(AIGIS_SIG_MODES ${DEFAULT_AIGIS_SIG_MODES} CACHE STRING "Selected mode(s) for Aigis-sig algorithm")
+set(AIGIS_SIG_PLUS_MODES ${DEFAULT_AIGIS_SIG_PLUS_MODES} CACHE STRING "Selected mode(s) for Aigis-Sig+ algorithm")
+set(RESOLVED_ALPHA_MODES ${DEFAULT_RESOLVED_ALPHA_MODES} CACHE STRING "Selected mode(s) for ReSolveD-alpha algorithm")
 set(SLH_DSA_MODES ${DEFAULT_SLH_DSA_MODES} CACHE STRING "Selected mode(s) for SLH-DSA (FIPS 205 / SPHINCS+) algorithm")
 set(SLH_DSA_THASH ${DEFAULT_THASH} CACHE STRING "Selected thash mode(s) for SLH-DSA (FIPS 205 / SPHINCS+) algorithm")
 set(SPHINCS_A_MODES ${DEFAULT_SPHINCS_A_MODES} CACHE STRING "Selected mode(s) for SPHINCS-Alpha algorithm")
@@ -318,20 +341,28 @@ else()
     message(STATUS "AIGIS-ENC: DISABLED")
 endif()
 if(ENABLE_AIGIS_ENC_PLUS)
-    message(STATUS "AIGIS-ENC+: ENABLED (reference implementation)")
+    message(STATUS "AIGIS-ENC+: ENABLED (reference implementation) with mode ${AIGIS_ENC_PLUS_MODES}")
     add_subdirectory(kem/aigis-enc-plus/${PQMAGIC_VERSION})
+else()
+    message(STATUS "AIGIS-ENC+: DISABLED")
 endif()
 if(ENABLE_NEV)
-    message(STATUS "NEV: ENABLED (reference implementation)")
+    message(STATUS "NEV: ENABLED (reference implementation) with mode ${NEV_MODES}")
     add_subdirectory(kem/nev/${PQMAGIC_VERSION})
+else()
+    message(STATUS "NEV: DISABLED")
 endif()
 if(ENABLE_QIMEN_PIKE)
-    message(STATUS "QIMEN-PIKE: ENABLED (reference implementation)")
+    message(STATUS "QIMEN-PIKE: ENABLED (reference implementation) with mode ${QIMEN_PIKE_MODES}")
     add_subdirectory(kem/qimen-pike/${PQMAGIC_VERSION})
+else()
+    message(STATUS "QIMEN-PIKE: DISABLED")
 endif()
 if(ENABLE_NEV_AKE)
-    message(STATUS "NEV-AKE: ENABLED (reference implementation)")
+    message(STATUS "NEV-AKE: ENABLED (reference implementation) with mode ${NEV_AKE_MODES}")
     add_subdirectory(kex/nev-ake/${PQMAGIC_VERSION})
+else()
+    message(STATUS "NEV-AKE: DISABLED")
 endif()
 ## SIG
 if(ENABLE_DILITHIUM)
@@ -353,12 +384,16 @@ else()
     message(STATUS "AIGIS_SIG: DISABLED")
 endif()
 if(ENABLE_AIGIS_SIG_PLUS)
-    message(STATUS "AIGIS-SIG+: ENABLED (reference implementation)")
+    message(STATUS "AIGIS-SIG+: ENABLED (reference implementation) with mode ${AIGIS_SIG_PLUS_MODES}")
     add_subdirectory(sig/aigis-sig-plus/${PQMAGIC_VERSION})
+else()
+    message(STATUS "AIGIS-SIG+: DISABLED")
 endif()
 if(ENABLE_RESOLVED_ALPHA)
-    message(STATUS "RESOLVED-ALPHA: ENABLED (reference implementation)")
+    message(STATUS "RESOLVED-ALPHA: ENABLED (reference implementation) with mode ${RESOLVED_ALPHA_MODES}")
     add_subdirectory(sig/resolved-alpha/${PQMAGIC_VERSION})
+else()
+    message(STATUS "RESOLVED-ALPHA: DISABLED")
 endif()
 if(ENABLE_SLH_DSA)
     message(STATUS "SLH-DSA (FIPS 205): ENABLED with mode ${SLH_DSA_MODES}")

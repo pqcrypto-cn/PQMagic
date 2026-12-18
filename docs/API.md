@@ -1,10 +1,9 @@
-# PQMagic 1.0.0 API guide
+# PQMagic 1.1.0 API guide
 
 The authoritative declarations and byte-size constants are in
-[`pqmagic_api.h`](../include/pqmagic_api.h) and
-.
-The latter is included by the former. `pqmagic_config.h` exposes the project
-version macros. Only enabled algorithms are linked into a particular build.
+[`pqmagic_api.h`](../include/pqmagic_api.h). `pqmagic_config.h` exposes the
+project version macros. Only enabled algorithms are linked into a particular
+build.
 
 ## Linking and buffers
 
@@ -49,7 +48,7 @@ context. See README signature-context notes for encoding and migration.
 `_internal` and explicitly seeded entry points are low-level interfaces for
 testing or specialized integrations. Public signing wrappers and raw internal
 message encodings are not interchangeable. NEV-AKE is a multi-step authenticated
-key exchange; use its declarations in the reference header, not the KEM recipe.
+key exchange; use its declarations in `pqmagic_api.h`, not the KEM recipe.
 
 ## Configuration and integration
 
