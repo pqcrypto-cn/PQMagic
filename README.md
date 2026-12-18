@@ -53,95 +53,137 @@ PQMagic-std 和 PQMagic-adv 版本的其余详细测试数据请见官网 https:
 
 ## 编译使用
 
-### 使用 CMake
+本项目使用 CMake 构建，默认同时编译动态库、静态库，以及 `pqmagic_test` 和 `pqmagic_bench` 两个可执行程序（均为纯 C11，无需 C++ 编译器或 C++ 运行库）。
 
-需要 CMake 3.16+、支持 C11 的 C 编译器、Python 3.9+（仅用于配置生成 C 注册表）。库与两个可执行程序均不需要 C++ 编译器或 C++ 运行库。默认启用的 QIMEN-PIKE 需要 GMP，KAT 需要 OpenSSL 和 zlib 开发库。macOS 静态库构建还需 `gar`（Homebrew `binutils`）。
+### 环境依赖
+
+| 使用场景 | 所需依赖 | 说明 |
+| --- | --- | --- |
+| 基础构建（仅库） | CMake 3.16+、C11 编译器 | macOS 静态库构建另需 `gar`（Homebrew `binutils`） |
+| `QIMEN-PIKE`（默认开启） | GMP 开发库 | 关闭 `-DENABLE_QIMEN_PIKE=OFF` 后无需 GMP |
+| 测试 / 基准程序 | Python 3.9+ | 仅 CMake 配置阶段用于生成 C 注册表，运行程序时无需 Python |
+| KAT 向量检查（默认开启） | OpenSSL、zlib 开发库 | 仅 `ENABLE_KAT=ON` 时需要 |
+
+> 若仅需构建库文件，可同时关闭 `-DENABLE_TEST=OFF -DENABLE_KAT=OFF -DENABLE_BENCH=OFF`，此时无需 Python、OpenSSL 与 zlib。
+
+### 快速构建与运行
 
 ```sh
+# 1. 配置并编译（默认使用 SM3；如需 SHAKE 可添加 -DUSE_SHAKE=ON）
 cmake -S . -B build-cli -DUSE_SHAKE=ON
 cmake --build build-cli -j
+
+# 2. 运行测试与性能基准
 ./build-cli/pqmagic_test
 ./build-cli/pqmagic_bench
 ```
 
-只生成两个可执行程序，动态库和静态库照常生成。`pqmagic_test` 默认运行正确性和 KAT，分别显示在 `CORRECT`、`KAT` 两列；仅失败时展开诊断。可用 `--kind correctness` 或 `--kind kat` 单独运行。`pqmagic_bench` 显示实际测量次数、平均耗时 `us/op` 与吞吐量 `ops/s`，默认对每个参数的每项操作计时至少 3 秒，签名消息为 32 字节。每项先预热一次，不计入结果；达到时长后完成当前批次再停止，单次操作较慢时会超过指定时长。
+### CMake 配置选项
 
-`--duration` 指定每项操作的秒数，支持小数；`--iterations` 则使用固定次数，两者不能同时指定。例如 ML-KEM 的 keygen、encaps、decaps 默认各计时 3 秒，每个参数合计约 9 秒，另加预热时间。
+#### 1. 切换底层 Hash 函数
 
-`cycles/op` 为测量区间的计数器增量除以实际次数，与耗时使用同一组操作，排除预热。首行标明计数来源；不可用时显示 `N/A`，不按 CPU 标称频率估算。
+- **SM3（默认）**：
+
+  ```sh
+  cmake -S . -B build-cli -DUSE_SM3=ON
+  ```
+
+- **SHAKE**：
+
+  ```sh
+  cmake -S . -B build-cli -DUSE_SHAKE=ON
+  ```
+
+#### 2. 构建目标开关
+
+| 选项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `ENABLE_TEST` | `ON` | 将正确性测试编入 `pqmagic_test` |
+| `ENABLE_KAT` | `ON` | 将 KAT 已知答案向量检查编入 `pqmagic_test` |
+| `ENABLE_BENCH` | `ON` | 编译性能基准程序 `pqmagic_bench` |
+
+#### 3. 算法开关与指定参数
+
+可通过 `ENABLE_*` 开关禁用整个算法，或通过 `*_MODES` 参数裁剪编译的参数集（多个值用 `;` 分隔，在 shell 中请加引号）：
+
+```sh
+cmake -S . -B build-cli -DML_KEM_MODES="512;768" -DNEV_MODES="512_769_c;1024_1409" -DENABLE_QIMEN_PIKE=OFF
+```
+
+| 算法 | 类型 | 算法开关（默认 `ON`） | 模式参数 | 可选值（默认全选） |
+| --- | --- | --- | --- | --- |
+| ML-KEM | KEM | `ENABLE_ML_KEM` | `ML_KEM_MODES` | `512`、`768`、`1024` |
+| Kyber | KEM | `ENABLE_KYBER` | `KYBER_MODES` | `2`、`3`、`4` |
+| Aigis-Enc | KEM | `ENABLE_AIGIS_ENC` | `AIGIS_ENC_MODES` | `1`、`2`、`3`、`4` |
+| Aigis-Enc+ (Reference) | KEM | `ENABLE_AIGIS_ENC_PLUS` | `AIGIS_ENC_PLUS_MODES` | `1`、`2`、`3` |
+| NEV (Reference) | KEM | `ENABLE_NEV` | `NEV_MODES` | `512_769_c`、`1024_769_c`、`2048_769_c`、`512_1409`、`1024_1409`、`2048_1409`、`512_3329`、`1024_3329`、`2048_3329`、`512_769`、`1024_769`、`2048_769` |
+| QIMEN-PIKE (Reference) | KEM | `ENABLE_QIMEN_PIKE` | `QIMEN_PIKE_MODES` | `ngcc-1`、`ngcc-2`、`ngcc-3` |
+| NEV-AKE (Reference) | KEX | `ENABLE_NEV_AKE` | `NEV_AKE_MODES` | `512_769_c`、`1024_769_c`、`2048_769_c`、`512_1409`、`1024_1409`、`2048_1409`、`512_769`、`1024_769`、`2048_769` |
+| ML-DSA | SIG | `ENABLE_ML_DSA` | `ML_DSA_MODES` | `44`、`65`、`87` |
+| Dilithium | SIG | `ENABLE_DILITHIUM` | `DILITHIUM_MODES` | `2`、`3`、`5` |
+| Aigis-Sig | SIG | `ENABLE_AIGIS_SIG` | `AIGIS_SIG_MODES` | `1`、`2`、`3` |
+| Aigis-Sig+ (Reference) | SIG | `ENABLE_AIGIS_SIG_PLUS` | `AIGIS_SIG_PLUS_MODES` | `1`、`2`、`3` |
+| ReSolveD-alpha (Reference) | SIG | `ENABLE_RESOLVED_ALPHA` | `RESOLVED_ALPHA_MODES` | `160f`、`160s`、`256f`、`256s`、`384f`、`384s`、`512f`、`512s` |
+| SLH-DSA | SIG | `ENABLE_SLH_DSA` | `SLH_DSA_MODES` | `slh-dsa-sm3-{128f,128s}`、`slh-dsa-{sha2,shake}-{128,192,256}{f,s}` |
+| SPHINCS-Alpha | SIG | `ENABLE_SPHINCS_A` | `SPHINCS_A_MODES` | `sphincs-a-sm3-{128f,128s}`、`sphincs-a-{sha2,shake}-{128,192,256}{f,s}` |
+
+补充说明：
+- **参考实现模式匹配**：6 个 Reference 算法（`AIGIS_ENC_PLUS_MODES`、`NEV_MODES`、`QIMEN_PIKE_MODES`、`NEV_AKE_MODES`、`AIGIS_SIG_PLUS_MODES`、`RESOLVED_ALPHA_MODES`）不区分大小写，且 `-` 与 `_` 等价（可直接传入 `--list` 输出的名称，如 `512-769-c` 或 `ngcc_1`）。
+- **哈希树变体**：SLH-DSA 与 SPHINCS-Alpha 另支持通过 `SLH_DSA_THASH`、`SPHINCS_A_THASH` 选择 `robust` 或 `simple`（默认均包含）。
+- **源码位置**：`NEV-AKE` 认证密钥交换协议位于 `kex/nev-ake/std`，`QIMEN-PIKE` 位于 `kem/qimen-pike/std`，其余 KEM 位于 `kem/`，签名算法位于 `sig/`。
+
+### 测试与基准工具
+
+#### 1. 正确性与 KAT 测试（`pqmagic_test`）
+
+```sh
+./build-cli/pqmagic_test --list                                  # 查看已编入的算法及参数
+./build-cli/pqmagic_test --alg slh-dsa --list                    # 查看指定算法的参数
+./build-cli/pqmagic_test --alg ml-kem                            # 运行指定算法的全部测试
+./build-cli/pqmagic_test --alg ml-kem --param 768 --kind kat     # 仅运行指定参数的 KAT
+ctest --test-dir build-cli --output-on-failure -j 4              # 使用 CTest 并行自动化测试
+```
+
+- **测试模式**：默认同时运行正确性与 KAT，分别显示在 `CORRECT`、`KAT` 两列，仅失败时展开诊断；可用 `--kind correctness` 或 `--kind kat` 单独运行。
+- **筛选与退出码**：算法名不区分大小写（`aigis-sig+` 与 `aigis-sig-plus` 均可）；`--list` 仅显示当前构建启用的参数，长列表自动换行，列出的名称可直接传给 `--param`。未知选项、无匹配项或测试失败均返回非零状态码。
+- **KAT 测试向量**：按算法存放在 `test_vectors/`，文件名区分哈希与参数（如 `ml-kem/sm3-768.txt`、`ml-kem/fips202-768.txt`）；NGCC 当前向量位于 `test_vectors/ngcc/`；SLH-DSA 与 SPHINCS-A 的 SM3 / robust 变体使用 PQMagic 自生成的 `pqmagic-<参数>.txt`（文件内注明生成版本与预期输出格式）。移动向量目录后可通过 `--vectors DIR` 指定位置。详见 [KAT 向量说明](test_vectors/README.md)。
+
+#### 2. 性能基准测试（`pqmagic_bench`）
+
+```sh
+./build-cli/pqmagic_bench --list
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --duration 5
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --iterations 1000
+```
+
+- **输出与计时**：显示实际测量次数、平均耗时 `us/op`、吞吐量 `ops/s` 与 `cycles/op`。默认对每个参数的每项操作计时至少 3 秒（例如 ML-KEM 的 keygen、encaps、decaps 各 3 秒，单参数合计约 9 秒，另加预热），签名消息长度为 32 字节。每项操作先预热 1 次且不计入统计；达到时长后待当前批次完成再停止，单次操作较慢时可能超过指定时长。
+- **控制参数**：`--duration` 指定每项操作的秒数（支持小数），`--iterations` 指定固定次数，两者互斥。
+- **`cycles/op` 计数来源**：为测量区间内的计数器增量除以实际测量次数（与耗时统计同一组操作，排除预热），输出首行标明计数来源；计数器不可用时显示 `N/A`，不按 CPU 标称频率估算。不同来源统计范围不同，对比时应使用相同来源：
 
 | 来源 | 计数方式 |
 | --- | --- |
 | `TSC` | x86（含 Intel Mac）：直接执行 `LFENCE; RDTSC; LFENCE`，报告 TSC 参考周期，不等同于随睿频变化的核心周期。见 [Intel 指令手册](https://cdrdv2-public.intel.com/774492/325383-sdm-vol-2abcd.pdf)。 |
-| `PMU` | Apple Silicon：通过 `proc_pid_rusage` 读取进程累计 CPU 周期，包含用户态和内核态；避免未开放的直接 PMU 读取及跨核寄存器差值。见 [Apple Recount](https://github.com/apple-oss-distributions/xnu/blob/main/doc/observability/recount.md)。 |
-| `perf` | 其他 Linux 架构：通过 `perf_event_open` 读取当前线程的用户态 CPU 周期；要求系统允许使用硬件计数器。见 [Linux 接口说明](https://man7.org/linux/man-pages/man2/perf_event_open.2.html)。 |
+| `PMU` | Apple Silicon：通过 `proc_pid_rusage` 读取进程累计 CPU 周期（含用户态与内核态），避免未开放的直接 PMU 读取及跨核寄存器差值。见 [Apple Recount](https://github.com/apple-oss-distributions/xnu/blob/main/doc/observability/recount.md)。 |
+| `perf` | 其他 Linux 架构：通过 `perf_event_open` 读取当前线程的用户态 CPU 周期，要求系统允许访问硬件计数器。见 [Linux 接口说明](https://man7.org/linux/man-pages/man2/perf_event_open.2.html)。 |
 
-不同计数来源的统计范围不同，比较结果时应使用相同来源。
+### 安装
+
+首次配置新构建目录时通过 `-DCMAKE_INSTALL_PREFIX` 指定安装路径，编译后执行安装：
 
 ```sh
-./build-cli/pqmagic_test --alg ml-kem
-./build-cli/pqmagic_test --alg ml-kem --param 768 --kind kat
-./build-cli/pqmagic_bench --alg ml-kem --param 768 --duration 5
-./build-cli/pqmagic_test --list
-./build-cli/pqmagic_test --alg slh-dsa --list
+cmake -S . -B build-cli -DCMAKE_INSTALL_PREFIX=/path/to/install
+cmake --build build-cli -j
+cmake --install build-cli
 ```
 
-算法名不区分大小写，`aigis-sig+` 和 `aigis-sig-plus` 均可。两个程序的 `--list` 都会直接列出已编入的算法及其完整参数名称，例如 `ml-kem` 对应 `512, 768, 1024`；长列表自动换行。配合 `--alg` 只查看指定算法的参数，列出的名称可直接传给 `--param`。裁剪构建只列出实际启用的参数。未知选项或没有匹配项返回非零状态；测试失败也返回非零状态。
+安装目录结构如下（运行已安装程序无需 Python；若移动了测试向量目录，可用 `pqmagic_test --vectors DIR` 指定）：
 
-`ENABLE_TEST` 控制正确性测试，`ENABLE_KAT` 控制向量检查，`ENABLE_BENCH` 控制性能程序，默认均开启。三项均关闭时仅构建库，无需 Python、OpenSSL 或 zlib 测试依赖。
-
-需要安装时，在首次配置新构建目录时添加 `-DCMAKE_INSTALL_PREFIX=/path/to/install`，然后执行 `cmake --install build-cli`。程序位于安装目录的 `bin/`，库和头文件位于 `lib/`、`include/`，向量位于 `share/pqmagic/test_vectors/`。运行两个程序均不需要 Python；移动向量后可用 `pqmagic_test --vectors DIR` 指定位置。
-
-KAT 按算法放在 `test_vectors/`，文件名区分哈希与参数，例如 `ml-kem/sm3-768.txt`、`ml-kem/fips202-768.txt`；NGCC 当前向量放在 `ngcc/`。SLH-DSA、SPHINCS-A 的 SM3 / robust 变体使用 PQMagic 自生成的 `pqmagic-<参数>.txt`，统一计入 KAT，文件内注明生成版本和预期输出格式。来源与修订原因见 [KAT 说明](test_vectors/README.md)。
-
-- 切换底层 Hash 函数
-
-  - 默认选择的是 SM3，或者可以显式选择：
-
-    ```bash
-    cmake -S . -B build-cli -DUSE_SM3=ON
-    ```
-
-  - 切换为 SHAKE：
-
-    ```bash
-    cmake -S . -B build-cli -DUSE_SHAKE=ON
-    ```
-
-- 指定算法参数：
-
-  ```bash
-  cmake -S . -B build-cli -DML_KEM_MODES=768 -DNEV_MODES="512_769_c;1024_1409" -DENABLE_QIMEN_PIKE=OFF
-  ```
-
-  使用 CMake cache 参数选择要编译的算法模式；默认包含下表所有模式。多个值用分号分隔，例如 `-DML_KEM_MODES="512;768"`（在 shell 中请给含分号的参数加引号）。
-
-  | 算法 | 类型 | 参数 | 可选值 / 默认值 |
-  | --- | --- | --- | --- |
-  | ML-KEM | KEM | `ML_KEM_MODES` | `512`、`768`、`1024` |
-  | Kyber | KEM | `KYBER_MODES` | `2`、`3`、`4` |
-  | Aigis-Enc | KEM | `AIGIS_ENC_MODES` | `1`、`2`、`3`、`4` |
-  | Aigis-Enc+ (Reference) | KEM | `AIGIS_ENC_PLUS_MODES` | `1`、`2`、`3` |
-  | NEV (Reference) | KEM | `NEV_MODES` | `512_769_c`、`1024_769_c`、`2048_769_c`、`512_1409`、`1024_1409`、`2048_1409`、`512_3329`、`1024_3329`、`2048_3329`、`512_769`、`1024_769`、`2048_769` |
-  | QIMEN-PIKE (Reference) | KEM | `QIMEN_PIKE_MODES` | `ngcc-1`、`ngcc-2`、`ngcc-3` |
-  | NEV-AKE (Reference) | KEX | `NEV_AKE_MODES` | `512_769_c`、`1024_769_c`、`2048_769_c`、`512_1409`、`1024_1409`、`2048_1409`、`512_769`、`1024_769`、`2048_769` |
-  | ML-DSA | SIG | `ML_DSA_MODES` | `44`、`65`、`87` |
-  | Dilithium | SIG | `DILITHIUM_MODES` | `2`、`3`、`5` |
-  | Aigis-Sig | SIG | `AIGIS_SIG_MODES` | `1`、`2`、`3` |
-  | Aigis-Sig+ (Reference) | SIG | `AIGIS_SIG_PLUS_MODES` | `1`、`2`、`3` |
-  | ReSolveD-alpha (Reference) | SIG | `RESOLVED_ALPHA_MODES` | `160f`、`160s`、`256f`、`256s`、`384f`、`384s`、`512f`、`512s` |
-  | SLH-DSA | SIG | `SLH_DSA_MODES` | `slh-dsa-sm3-{128f,128s}`、`slh-dsa-{sha2,shake}-{128,192,256}{f,s}` |
-  | SPHINCS-Alpha | SIG | `SPHINCS_A_MODES` | `sphincs-a-sm3-{128f,128s}`、`sphincs-a-{sha2,shake}-{128,192,256}{f,s}` |
-
-  上述 6 个参考实现（`AIGIS_ENC_PLUS_MODES`、`NEV_MODES`、`QIMEN_PIKE_MODES`、`NEV_AKE_MODES`、`AIGIS_SIG_PLUS_MODES`、`RESOLVED_ALPHA_MODES`）的参数匹配不区分大小写，且 `-` 与 `_` 等价（例如可直接传入 `--list` 输出的 `512-769-c` 或 `ngcc_1`）。
-
-  SLH-DSA 与 SPHINCS-Alpha 还可用 `SLH_DSA_THASH`、`SPHINCS_A_THASH` 选择 `robust` 或 `simple`（默认均包含）。
-
-  每个算法可用对应的 `ENABLE_...` CMake 选项关闭，默认均为 `ON`：`ENABLE_ML_KEM`、`ENABLE_KYBER`、`ENABLE_AIGIS_ENC`、`ENABLE_AIGIS_ENC_PLUS`、`ENABLE_NEV`、`ENABLE_QIMEN_PIKE`、`ENABLE_NEV_AKE`、`ENABLE_ML_DSA`、`ENABLE_SLH_DSA`、`ENABLE_DILITHIUM`、`ENABLE_AIGIS_SIG`、`ENABLE_AIGIS_SIG_PLUS`、`ENABLE_RESOLVED_ALPHA`、`ENABLE_SPHINCS_A`。
-
-  `NEV-AKE` 是认证密钥交换协议，源码位于 `kex/nev-ake/std`；QIMEN-PIKE 是 KEM，源码位于 `kem/qimen-pike/std`。其余新增 KEM 位于 `kem/`，新增签名算法位于 `sig/`。各算法实际编入的参数集以构建生成的 `--list` 输出为准。
-
-  - KAT 来源与覆盖边界见 [向量说明](test_vectors/README.md)。自动化可用 `ctest --test-dir build-cli --output-on-failure -j 4`，所有算法检查均调用同一个 `pqmagic_test`。
+| 目录 | 安装内容 |
+| --- | --- |
+| `bin/` | `pqmagic_test`、`pqmagic_bench` |
+| `lib/` | 动态库、静态库及版本软链接 |
+| `include/` | 公共头文件（`pqmagic_api.h` 及各算法头文件） |
+| `share/pqmagic/test_vectors/` | KAT 测试向量 |
 
 ## 签名上下文接口
 

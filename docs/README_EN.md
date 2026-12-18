@@ -53,24 +53,114 @@ PQMagic outperforms the current leading open-source implementation, liboqs, with
 
 Please refer to our website (https://pqcrypto.dev/benchmarking/) to see more details about the performance of PQMagic-std and PQMagic-adv.
 
-## Usage
+## Build and Usage
 
-### Use CMake
+PQMagic uses CMake and builds the shared and static libraries along with two executables, `pqmagic_test` and `pqmagic_bench`. Both the library and the executables are pure C11 and require neither a C++ compiler nor a C++ runtime.
 
-Requires CMake 3.16+, a C11 compiler, and Python 3.9+ to generate C registries at configuration time. The library and both executables require neither a C++ compiler nor a C++ runtime. QIMEN-PIKE requires GMP; KAT support requires OpenSSL and zlib development libraries. macOS also needs `gar` (Homebrew `binutils`) for the existing static-library build.
+### Prerequisites
+
+| Scenario | Requirements | Notes |
+| --- | --- | --- |
+| Base build (library only) | CMake 3.16+, C11 compiler | macOS static-library builds also require `gar` (Homebrew `binutils`) |
+| `QIMEN-PIKE` (enabled by default) | GMP development library | Not required if `-DENABLE_QIMEN_PIKE=OFF` |
+| Test / benchmark CLI | Python 3.9+ | Used only at CMake configure time to generate C registries; not needed at runtime |
+| KAT verification (enabled by default) | OpenSSL and zlib development libraries | Required only when `ENABLE_KAT=ON` |
+
+> For a library-only build without Python, OpenSSL, or zlib, turn off all three CLI options: `-DENABLE_TEST=OFF -DENABLE_KAT=OFF -DENABLE_BENCH=OFF`.
+
+### Quick Start
 
 ```sh
+# 1. Configure and build (defaults to SM3; pass -DUSE_SHAKE=ON for SHAKE)
 cmake -S . -B build-cli -DUSE_SHAKE=ON
 cmake --build build-cli -j
+
+# 2. Run tests and benchmarks
 ./build-cli/pqmagic_test
 ./build-cli/pqmagic_bench
 ```
 
-The build produces two executables alongside the shared and static libraries. `pqmagic_test` runs correctness tests and KATs by default, shown in the `CORRECT` and `KAT` columns. Use `--kind correctness` or `--kind kat` to run either category separately; detailed diagnostics appear only on failure. `pqmagic_bench` reports the measured operation count, average `us/op` and throughput `ops/s`. By default, each operation of each parameter set is measured for at least 3 seconds, using 32-byte signature messages. One warmup operation is excluded from the result. Timing stops after the current batch completes, so a slow operation can exceed the requested duration.
+### CMake Configuration Options
 
-Use `--duration` to set seconds per operation, including fractional seconds, or `--iterations` for a fixed count; the options are mutually exclusive. For example, ML-KEM measures keygen, encaps and decaps for 3 seconds each by default: about 9 seconds per parameter set, plus warmup.
+#### 1. Select Hash Function
 
-`cycles/op` divides the counter delta by the measured operation count, excluding warmup. The first line identifies the counter source. Unavailable counters display `N/A`; cycles are never estimated from nominal CPU frequency.
+- **SM3 (default)**:
+
+  ```sh
+  cmake -S . -B build-cli -DUSE_SM3=ON
+  ```
+
+- **SHAKE**:
+
+  ```sh
+  cmake -S . -B build-cli -DUSE_SHAKE=ON
+  ```
+
+#### 2. Build Target Toggles
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `ENABLE_TEST` | `ON` | Include correctness tests in `pqmagic_test` |
+| `ENABLE_KAT` | `ON` | Include saved KAT checks in `pqmagic_test` |
+| `ENABLE_BENCH` | `ON` | Build the `pqmagic_bench` benchmark executable |
+
+#### 3. Algorithm Toggles and Parameter Selection
+
+Disable whole algorithms with `ENABLE_*`, or select specific parameter sets with `*_MODES` (separate multiple values with semicolons and quote the argument in shells that treat `;` specially):
+
+```sh
+cmake -S . -B build-cli -DML_KEM_MODES="512;768" -DNEV_MODES="512_769_c;1024_1409" -DENABLE_QIMEN_PIKE=OFF
+```
+
+| Algorithm | Type | Toggle (default `ON`) | Mode Variable | Available Values (all selected by default) |
+| --- | --- | --- | --- | --- |
+| ML-KEM | KEM | `ENABLE_ML_KEM` | `ML_KEM_MODES` | `512`, `768`, `1024` |
+| Kyber | KEM | `ENABLE_KYBER` | `KYBER_MODES` | `2`, `3`, `4` |
+| Aigis-Enc | KEM | `ENABLE_AIGIS_ENC` | `AIGIS_ENC_MODES` | `1`, `2`, `3`, `4` |
+| Aigis-Enc+ (Reference) | KEM | `ENABLE_AIGIS_ENC_PLUS` | `AIGIS_ENC_PLUS_MODES` | `1`, `2`, `3` |
+| NEV (Reference) | KEM | `ENABLE_NEV` | `NEV_MODES` | `512_769_c`, `1024_769_c`, `2048_769_c`, `512_1409`, `1024_1409`, `2048_1409`, `512_3329`, `1024_3329`, `2048_3329`, `512_769`, `1024_769`, `2048_769` |
+| QIMEN-PIKE (Reference) | KEM | `ENABLE_QIMEN_PIKE` | `QIMEN_PIKE_MODES` | `ngcc-1`, `ngcc-2`, `ngcc-3` |
+| NEV-AKE (Reference) | KEX | `ENABLE_NEV_AKE` | `NEV_AKE_MODES` | `512_769_c`, `1024_769_c`, `2048_769_c`, `512_1409`, `1024_1409`, `2048_1409`, `512_769`, `1024_769`, `2048_769` |
+| ML-DSA | SIG | `ENABLE_ML_DSA` | `ML_DSA_MODES` | `44`, `65`, `87` |
+| Dilithium | SIG | `ENABLE_DILITHIUM` | `DILITHIUM_MODES` | `2`, `3`, `5` |
+| Aigis-Sig | SIG | `ENABLE_AIGIS_SIG` | `AIGIS_SIG_MODES` | `1`, `2`, `3` |
+| Aigis-Sig+ (Reference) | SIG | `ENABLE_AIGIS_SIG_PLUS` | `AIGIS_SIG_PLUS_MODES` | `1`, `2`, `3` |
+| ReSolveD-alpha (Reference) | SIG | `ENABLE_RESOLVED_ALPHA` | `RESOLVED_ALPHA_MODES` | `160f`, `160s`, `256f`, `256s`, `384f`, `384s`, `512f`, `512s` |
+| SLH-DSA | SIG | `ENABLE_SLH_DSA` | `SLH_DSA_MODES` | `slh-dsa-sm3-{128f,128s}`, `slh-dsa-{sha2,shake}-{128,192,256}{f,s}` |
+| SPHINCS-Alpha | SIG | `ENABLE_SPHINCS_A` | `SPHINCS_A_MODES` | `sphincs-a-sm3-{128f,128s}`, `sphincs-a-{sha2,shake}-{128,192,256}{f,s}` |
+
+Additional notes:
+- **Reference mode matching**: Mode matching for the six reference implementations (`AIGIS_ENC_PLUS_MODES`, `NEV_MODES`, `QIMEN_PIKE_MODES`, `NEV_AKE_MODES`, `AIGIS_SIG_PLUS_MODES`, `RESOLVED_ALPHA_MODES`) is case-insensitive and treats `-` and `_` interchangeably (names shown by `--list`, such as `512-769-c` or `ngcc_1`, are accepted).
+- **Hash-tree variants**: `SLH_DSA_THASH` and `SPHINCS_A_THASH` select `robust` or `simple` (both included by default).
+- **Source layout**: `NEV-AKE` (authenticated key exchange) lives in `kex/nev-ake/std`, `QIMEN-PIKE` in `kem/qimen-pike/std`, other KEMs under `kem/`, and signature schemes under `sig/`.
+
+### Testing and Benchmarking
+
+#### 1. Correctness and KAT Tests (`pqmagic_test`)
+
+```sh
+./build-cli/pqmagic_test --list                                  # List compiled algorithms and parameters
+./build-cli/pqmagic_test --alg slh-dsa --list                    # List parameters for one algorithm
+./build-cli/pqmagic_test --alg ml-kem                            # Run all tests for one algorithm
+./build-cli/pqmagic_test --alg ml-kem --param 768 --kind kat     # Run KAT only for a specific parameter set
+ctest --test-dir build-cli --output-on-failure -j 4              # Run automated checks via CTest
+```
+
+- **Test kinds**: Runs both correctness tests and KATs by default, shown in the `CORRECT` and `KAT` columns, with detailed diagnostics printed only on failure. Pass `--kind correctness` or `--kind kat` to run either category alone.
+- **Selection and exit codes**: Algorithm names are case-insensitive (both `aigis-sig+` and `aigis-sig-plus` work). `--list` shows only the parameter sets enabled in the current build (wrapping long lists onto additional lines), and any listed name can be passed to `--param`. Unknown options, unmatched filters, and failed tests return nonzero exit codes.
+- **KAT test vectors**: Grouped by algorithm under `test_vectors/`, with hash and parameter in the filename (e.g., `ml-kem/sm3-768.txt`, `ml-kem/fips202-768.txt`). Current NGCC vectors stay under `test_vectors/ngcc/`. SM3 and robust variants of SLH-DSA and SPHINCS-A use PQMagic-generated `pqmagic-<parameter>.txt` files identifying the source commit and expected-output format. Use `--vectors DIR` if vectors are moved. See the [KAT guide](../test_vectors/README.md) for sources, coverage, and revisions.
+
+#### 2. Performance Benchmarks (`pqmagic_bench`)
+
+```sh
+./build-cli/pqmagic_bench --list
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --duration 5
+./build-cli/pqmagic_bench --alg ml-kem --param 768 --iterations 1000
+```
+
+- **Metrics and timing**: Reports the measured operation count, average `us/op`, throughput `ops/s`, and `cycles/op`. By default, each operation of each parameter set runs for at least 3 seconds (for example, ML-KEM keygen, encaps, and decaps take about 9 seconds total per parameter set, plus warmup), using 32-byte messages for signatures. One warmup operation is excluded from results; timing stops after the current batch completes, so slow operations may exceed the target duration.
+- **Run controls**: Use `--duration` to set seconds per operation (fractional seconds supported) or `--iterations` for a fixed count; the two options are mutually exclusive.
+- **`cycles/op` counter sources**: Computed as the counter delta divided by the measured operation count over the same operations as timing, excluding warmup. The first line identifies the counter source; unavailable counters display `N/A` and are never estimated from nominal CPU frequency. Compare results only within the same source:
 
 | Source | Measurement |
 | --- | --- |
@@ -78,70 +168,24 @@ Use `--duration` to set seconds per operation, including fractional seconds, or 
 | `PMU` | Apple Silicon: accumulated process CPU cycles from `proc_pid_rusage`, including user and kernel execution. This avoids unavailable direct PMU access and differences between per-core counters. See [Apple Recount](https://github.com/apple-oss-distributions/xnu/blob/main/doc/observability/recount.md). |
 | `perf` | Other Linux architectures: current-thread user-space CPU cycles from `perf_event_open`, subject to hardware-counter permissions. See the [Linux interface documentation](https://man7.org/linux/man-pages/man2/perf_event_open.2.html). |
 
-These sources have different accounting scopes; compare results using the same source.
+### Installation
+
+Pass `-DCMAKE_INSTALL_PREFIX` when configuring a new build directory, then install after building:
 
 ```sh
-./build-cli/pqmagic_test --alg ml-kem
-./build-cli/pqmagic_test --alg ml-kem --param 768 --kind kat
-./build-cli/pqmagic_bench --alg ml-kem --param 768 --duration 5
-./build-cli/pqmagic_test --list
-./build-cli/pqmagic_test --alg slh-dsa --list
+cmake -S . -B build-cli -DCMAKE_INSTALL_PREFIX=/path/to/install
+cmake --build build-cli -j
+cmake --install build-cli
 ```
 
-Algorithm names are case-insensitive; both `aigis-sig+` and `aigis-sig-plus` work. In both programs, `--list` shows each enabled algorithm and its full parameter names, such as `512, 768, 1024` for `ml-kem`, wrapping long lists onto additional lines. Add `--alg` to show only that algorithm's parameters. Use any listed name with `--param`; trimmed builds list only enabled parameters. Invalid selections and failed tests return nonzero exit codes.
+Installed directory layout (neither executable requires Python at runtime; use `pqmagic_test --vectors DIR` if vectors are relocated):
 
-`ENABLE_TEST`, `ENABLE_KAT` and `ENABLE_BENCH` are on by default. Turn all three off for a library-only build without Python, OpenSSL or zlib test dependencies.
-
-To install, set `-DCMAKE_INSTALL_PREFIX=/path/to/install` when first configuring a new build directory, then run `cmake --install build-cli`. Programs go in `bin/`, libraries in `lib/`, headers in `include/`, and vectors in `share/pqmagic/test_vectors/`. Neither program needs Python at runtime. Use `pqmagic_test --vectors DIR` to select another vector location.
-
-KAT files are grouped by algorithm under `test_vectors/`, with hash and parameter in the filename, such as `ml-kem/sm3-768.txt` and `ml-kem/fips202-768.txt`. Current NGCC vectors stay under `ngcc/`. SM3 / robust variants of SLH-DSA and SPHINCS-A use PQMagic-generated `pqmagic-<parameter>.txt` files, included in the KAT results. Each file identifies the source commit and expected-output format. The [KAT guide](../test_vectors/README.md) documents sources and revisions.
-
-- Select hash function
-
-  - Default uses SM3, or select it explicitly:
-
-    ```bash
-    cmake -S . -B build-cli -DUSE_SM3=ON
-    ```
-
-  - Choose SHAKE with:
-
-    ```bash
-    cmake -S . -B build-cli -DUSE_SHAKE=ON
-    ```
-
-- Specify the parameters of algorithms:
-
-  ```bash
-  cmake -S . -B build-cli -DML_KEM_MODES=768 -DNEV_MODES="512_769_c;1024_1409" -DENABLE_QIMEN_PIKE=OFF
-  ```
-
-  CMake cache variables select algorithm modes; all listed modes are built by default. Separate multiple values with semicolons (quote the argument in shells that treat semicolons specially).
-
-  | Algorithm | Type | Variable | Available values / default |
-  | --- | --- | --- | --- |
-  | ML-KEM | KEM | `ML_KEM_MODES` | `512`, `768`, `1024` |
-  | Kyber | KEM | `KYBER_MODES` | `2`, `3`, `4` |
-  | Aigis-Enc | KEM | `AIGIS_ENC_MODES` | `1`, `2`, `3`, `4` |
-  | Aigis-Enc+ (Reference) | KEM | `AIGIS_ENC_PLUS_MODES` | `1`, `2`, `3` |
-  | NEV (Reference) | KEM | `NEV_MODES` | `512_769_c`, `1024_769_c`, `2048_769_c`, `512_1409`, `1024_1409`, `2048_1409`, `512_3329`, `1024_3329`, `2048_3329`, `512_769`, `1024_769`, `2048_769` |
-  | QIMEN-PIKE (Reference) | KEM | `QIMEN_PIKE_MODES` | `ngcc-1`, `ngcc-2`, `ngcc-3` |
-  | NEV-AKE (Reference) | KEX | `NEV_AKE_MODES` | `512_769_c`, `1024_769_c`, `2048_769_c`, `512_1409`, `1024_1409`, `2048_1409`, `512_769`, `1024_769`, `2048_769` |
-  | ML-DSA | SIG | `ML_DSA_MODES` | `44`, `65`, `87` |
-  | Dilithium | SIG | `DILITHIUM_MODES` | `2`, `3`, `5` |
-  | Aigis-Sig | SIG | `AIGIS_SIG_MODES` | `1`, `2`, `3` |
-  | Aigis-Sig+ (Reference) | SIG | `AIGIS_SIG_PLUS_MODES` | `1`, `2`, `3` |
-  | ReSolveD-alpha (Reference) | SIG | `RESOLVED_ALPHA_MODES` | `160f`, `160s`, `256f`, `256s`, `384f`, `384s`, `512f`, `512s` |
-  | SLH-DSA | SIG | `SLH_DSA_MODES` | `slh-dsa-sm3-{128f,128s}`, `slh-dsa-{sha2,shake}-{128,192,256}{f,s}` |
-  | SPHINCS-Alpha | SIG | `SPHINCS_A_MODES` | `sphincs-a-sm3-{128f,128s}`, `sphincs-a-{sha2,shake}-{128,192,256}{f,s}` |
-
-  Mode matching for the six reference implementations (`AIGIS_ENC_PLUS_MODES`, `NEV_MODES`, `QIMEN_PIKE_MODES`, `NEV_AKE_MODES`, `AIGIS_SIG_PLUS_MODES`, `RESOLVED_ALPHA_MODES`) is case-insensitive and treats `-` and `_` interchangeably (so names shown by `--list`, such as `512-769-c` or `ngcc_1`, are also accepted).
-
-  `SLH_DSA_THASH` and `SPHINCS_A_THASH` select `robust` or `simple` (both included by default). Disable each algorithm using its corresponding `ENABLE_...` option; all default to `ON`: `ENABLE_ML_KEM`, `ENABLE_KYBER`, `ENABLE_AIGIS_ENC`, `ENABLE_AIGIS_ENC_PLUS`, `ENABLE_NEV`, `ENABLE_QIMEN_PIKE`, `ENABLE_NEV_AKE`, `ENABLE_ML_DSA`, `ENABLE_SLH_DSA`, `ENABLE_DILITHIUM`, `ENABLE_AIGIS_SIG`, `ENABLE_AIGIS_SIG_PLUS`, `ENABLE_RESOLVED_ALPHA`, and `ENABLE_SPHINCS_A`.
-
-  `NEV-AKE` is an authenticated key-exchange protocol in `kex/nev-ake/std`; QIMEN-PIKE is a KEM in `kem/qimen-pike/std`. Other added KEMs are under `kem/`, and signature algorithms are under `sig/`. The generated `--list` output shows the algorithms and parameter sets available in a build.
-
-  - See [vector sources and coverage](../test_vectors/README.md). For automation, run `ctest --test-dir build-cli --output-on-failure -j 4`; every algorithm check uses the same `pqmagic_test` executable.
+| Directory | Installed Files |
+| --- | --- |
+| `bin/` | `pqmagic_test`, `pqmagic_bench` |
+| `lib/` | Shared and static libraries with versioned symlinks |
+| `include/` | Public headers (`pqmagic_api.h` and algorithm headers) |
+| `share/pqmagic/test_vectors/` | KAT test vectors |
 
 ## Signature contexts
 
