@@ -6,7 +6,7 @@
 
 [PQMagic](https://pqcrypto.dev/) (Post-Quantum Magic) is the first **high-performance post-quantum cryptographic algorithm library** in China that supports the [FIPS 203 204 205](https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved) standards, alongside the higher-performance PQC algorithms designed by our team: **Aigis-Enc, Aigis-Sig** ([PKC 2020](https://eprint.iacr.org/2019/510)) and **SPHINCS-Alpha** ([CRYPTO 2023](https://eprint.iacr.org/2022/059)), as well as reference implementations of **Aigis-Enc+, Aigis-Sig+, NEV, NEV-AKE, QIMEN-PIKE, and ReSolveD-alpha**. PQMagic adapts the underlying **Hash Function Components** of standard algorithms to support Chinese commercial cryptography standards while seamlessly integrating with international standards.
 
-This project is developed and maintained by Professor Yu Yu's team from [Shanghai Jiao Tong University](https://crypto.sjtu.edu.cn/lab/) and [Shanghai Qi Zhi Institute](https://sqz.ac.cn/password-48), together with Professor Juanru Li's team from [East China Normal University](https://faculty.ecnu.edu.cn/_s54/ljr2/main.psp). It aims to provide secure, **high-performance** PQC algorithms and solutions for post-quantum cryptography migration in various scenarios.
+This project is developed and maintained by Professor Yu Yu's team from [Shanghai Jiao Tong University](https://crypto.sjtu.edu.cn/) and [Shanghai Qi Zhi Institute](https://www.sqz.ac.cn/), together with Professor Juanru Li's team from [East China Normal University](https://faculty.ecnu.edu.cn/_s54/ljr2/main.psp). It aims to provide secure, **high-performance** PQC algorithms and solutions for post-quantum cryptography migration in various scenarios.
 
 ## Version Support
 
@@ -27,7 +27,7 @@ This project is developed and maintained by Professor Yu Yu's team from [Shangha
 | ReSolveD-alpha (Reference) | ✅ | — |
 | SPHINCS-Alpha | ✅ | ✅ |
 | Feature | Cross platform/arch, high compatibility | Customized optimization for x64 (Hygon), ARM (FeiTeng), etc. |
-| Source Code | Open-sourced in this repo and [Gitee](https://gitee.com/pqcrypto/pqmagic) | Please [contact us](#contact-us) for advanced support |
+| Source Code | Open-sourced on [PQMagic Open Source Community](https://gitee.com/pqc-open-source-community/pqmagic) and [GitHub](https://github.com/pqcrypto-cn/PQMagic) | Please [contact us](#contact-us) for advanced support |
 
 - All algorithms support both SM3 and SHAKE / SHA3 hash modes.
 - Kyber and Dilithium are based on [pq-crystals](https://github.com/pq-crystals) and [liboqs](https://github.com/open-quantum-safe/liboqs).

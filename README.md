@@ -4,7 +4,7 @@
 
 **当前版本：v1.1.0** · [发布说明](CHANGELOG.md) · [API 指南](docs/API.md) · [测试报告](reports/1.1.0/README.md) · [第三方声明](NOTICE) · [发布流程](docs/RELEASE_PROCESS.md)
 
-[PQMagic](https://pqcrypto.dev/)（Post-Quantum Magic）是**国内首个**支持 [FIPS 203 204 205 标准](https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved) 的**高性能安全后量子密码算法库**，并支持性能更高效的**国产自研** PQC 算法 **Aigis-Enc、Aigis-Sig**（[PKC 2020](https://eprint.iacr.org/2019/510)）和 **SPHINCS-Alpha**（[CRYPTO 2023](https://eprint.iacr.org/2022/059)），同时提供 **Aigis-Enc+、Aigis-Sig+、NEV、NEV-AKE、QIMEN-PIKE、ReSolveD-alpha** 等算法的参考实现。PQMagic 对基础算法的底层哈希函数进行了国密改造，既满足国内标准需求，又与国际标准无缝衔接，做到了完全自主可控。该项目由郁昱教授团队（[上海交通大学](https://crypto.sjtu.edu.cn/lab/)、[上海期智研究院](https://sqz.ac.cn/password-48)）和李卷孺研究员团队（[华东师范大学](https://faculty.ecnu.edu.cn/_s54/ljr2/main.psp)）共同开发和维护，旨在提供自主、可控、安全、高性能的 PQC 算法，以及为后量子密码迁移工作提供解决方案。
+[PQMagic](https://pqcrypto.dev/)（Post-Quantum Magic）是**国内首个**支持 [FIPS 203 204 205 标准](https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved) 的**高性能安全后量子密码算法库**，并支持性能更高效的**国产自研** PQC 算法 **Aigis-Enc、Aigis-Sig**（[PKC 2020](https://eprint.iacr.org/2019/510)）和 **SPHINCS-Alpha**（[CRYPTO 2023](https://eprint.iacr.org/2022/059)），同时提供 **Aigis-Enc+、Aigis-Sig+、NEV、NEV-AKE、QIMEN-PIKE、ReSolveD-alpha** 等算法的参考实现。PQMagic 对基础算法的底层哈希函数进行了国密改造，既满足国内标准需求，又与国际标准无缝衔接，做到了完全自主可控。该项目由郁昱教授团队（[上海交通大学](https://crypto.sjtu.edu.cn/)、[上海期智研究院](https://www.sqz.ac.cn/)）和李卷孺研究员团队（[华东师范大学](https://faculty.ecnu.edu.cn/_s54/ljr2/main.psp)）共同开发和维护，旨在提供自主、可控、安全、高性能的 PQC 算法，以及为后量子密码迁移工作提供解决方案。
 
 ## PQMagic 版本
 
@@ -25,7 +25,7 @@
 | ReSolveD-alpha（Reference） | ✅ | — |
 | SPHINCS-Alpha | ✅ | ✅ |
 | 特性 | 跨平台/架构 高度兼容 | 针对x64（海光）、ARM（飞腾）等定制高性能优化版本 |
-| 源码 | 开源于本仓库及 [Gitee](https://gitee.com/pqcrypto/pqmagic) | 请[联系我们](#联系我们)获取进阶版支持 |
+| 源码 | 开源于 [PQMagic 开源社区](https://gitee.com/pqc-open-source-community/pqmagic) 及 [GitHub](https://github.com/pqcrypto-cn/PQMagic) | 请[联系我们](#联系我们)获取进阶版支持 |
 
 - 全部算法均支持国密 SM3 哈希模式（符合国密标准）与 SHAKE / SHA3 哈希模式（与国际标准无缝衔接）。
 - Kyber 和 Dilithium 算法基于 [pq-crystals](https://github.com/pq-crystals) 和 [liboqs](https://github.com/open-quantum-safe/liboqs) 开发。
