@@ -192,11 +192,13 @@ void poly_bias8_ternary(poly *r, const uint8_t *seed, uint8_t nonce)
 
 void poly_bias3_ternary(poly *r, const uint8_t *seed, uint8_t nonce)
 {
-	const int min_bytes = (PARAM_N + 4) / 5;
 	/* A fixed surplus hides the rejection pattern. Under uniform XOF bytes,
 	 * needing another block has probability below 2^-512 for every parameter
 	 * set. Keep the fallback to preserve the submitted mapping even then. */
-	const int nblocks = (2 * min_bytes + 256 + KDF_RATE - 1) / KDF_RATE;
+	enum {
+		min_bytes = (PARAM_N + 4) / 5,
+		nblocks = (2 * min_bytes + 256 + KDF_RATE - 1) / KDF_RATE
+	};
 	uint8_t buf[nblocks * KDF_RATE];
 	uint8_t block[KDF_RATE];
 	uint8_t extseed[SEED_BYTES + 1];

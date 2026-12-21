@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <inttypes.h>
 
-#if defined(TARGET_OS_UNIX) &&                                                                     \
+#if (defined(QIMEN_TARGET_OS_UNIX) || (defined(TARGET_OS_UNIX) && TARGET_OS_UNIX)) &&              \
     (defined(TARGET_ARM) || defined(TARGET_ARM64) || defined(TARGET_OTHER))
 #include <time.h>
 #endif

@@ -214,5 +214,3 @@ SPHINCS-Alpha 使用相同参数顺序，将前缀替换为 `pqmagic_sphincs_a_s
 - Email:
   - 合作联系：yuyu [at] yuyu.hk
   - 技术联系：yituohe [at] 163.com
-- Website: https://pqcrypto.dev/
-- Backup Website: https://pqcrypto.cn/

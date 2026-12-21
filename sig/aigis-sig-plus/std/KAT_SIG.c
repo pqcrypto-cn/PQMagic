@@ -78,8 +78,8 @@ int main()
 	// open KAT_SIG_AlgorithmInstance.txt
 	const char *dir_name = "output";
 	char file_path[128] = "";
-	sprintf(algoname_output, "KAT_SIG_%s.txt", ALGORITHM_INSTANCE);
-	sprintf(file_path, "%s/%s", dir_name, algoname_output);
+	snprintf(algoname_output, sizeof(algoname_output), "KAT_SIG_%s.txt", ALGORITHM_INSTANCE);
+	snprintf(file_path, sizeof(file_path), "%s/%s", dir_name, algoname_output);
 	if (0 != create_directory(dir_name))
 	{
 		fprintf(stderr, "ERROR: Generate folder \"%s\" failed at %s, line %d. \n", dir_name, __FILE__, __LINE__);

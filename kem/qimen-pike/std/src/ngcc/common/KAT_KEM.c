@@ -75,7 +75,7 @@ int main()
 #endif
 	}
 	char file_path[512] = "";
-	sprintf(algoname_output, "KAT_KEM_%s.txt", ALGORITHM_INSTANCE);
+	snprintf(algoname_output, sizeof(algoname_output), "KAT_KEM_%s.txt", ALGORITHM_INSTANCE);
 	path_len = snprintf(file_path, sizeof(file_path), "%s/%s", dir_name, algoname_output);
 	if (path_len < 0 || (size_t)path_len >= sizeof(file_path))
 	{

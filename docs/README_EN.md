@@ -204,5 +204,3 @@ Keys, signature sizes, and the core algorithms are unchanged. Existing keys rema
 - Email:
   - Primary Contact: yuyu [at] yuyu.hk
   - Tech. Contact: yituohe [at] 163.com
-- Website: https://pqcrypto.dev/
-- Backup Website: https://pqcrypto.cn/
