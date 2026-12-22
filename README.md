@@ -138,6 +138,8 @@ cmake -S . -B build-cli -DML_KEM_MODES="512;768" -DNEV_MODES="512_769_c;1024_140
 
 ### 测试与基准工具
 
+> 完整的 `v1.1.0` 构建、双哈希切换、113 组参数 KAT/正确性、性能基准、兼容性核查、侧信道汇编/时序及 ASan/UBSan 扫描结果见 [v1.1.0 测试与兼容性报告](reports/1.1.0/README.md)（[English](reports/1.1.0/README_EN.md)）。
+
 #### 1. 正确性与 KAT 测试（`pqmagic_test`）
 
 ```sh
@@ -207,7 +209,7 @@ if (rc == 0) {
 
 SPHINCS-Alpha 使用相同参数顺序，将前缀替换为 `pqmagic_sphincs_a_shake_128f_simple_std_`。`..._sign_ctx` 和 `..._sign_open_ctx` 提供带消息的签名与恢复接口。签名和验签必须使用完全相同的 context；长度上限为 255 字节，空 context 可用 `NULL, 0`。成功返回 `0`，错误或验签失败返回 `-1`。
 
-密钥、签名长度及核心运算不变，原密钥可继续使用。公开接口的签名语义已改变：旧版本直接对原消息生成的签名，需要显式调用 `..._sign_verify_internal` 验证；公开接口不自动回退到旧格式。`..._sign_signature_internal` 直接使用传入的消息字节，不自动添加前缀；`optrand` 长度为公钥一半，传 `NULL` 时使用确定性的 `PK.seed`。它用于原始 KAT 和明确管理消息编码的调用方。Alpha 原提交 KAT 继续验证原核心，不将 PQMagic 的 context 扩展标为 NIST 标准。
+密钥、签名长度及核心运算不变，原密钥可继续使用。公开接口的签名语义已改变：旧版本直接对原消息生成的签名，需要显式调用 `..._sign_verify_internal` 验证；公开接口不自动回退到旧格式。`..._sign_signature_internal` 直接使用传入的消息字节，不自动添加前缀；`optrand` 长度为公钥一半，传 `NULL` 时使用确定性的 `PK.seed`。它用于原始 KAT 和明确管理消息编码的调用方。SPHINCS-Alpha 原提交 KAT 继续验证原核心接口，context 扩展由独立测试用例覆盖。
 
 ## 联系我们
 

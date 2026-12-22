@@ -2,7 +2,7 @@
 
 [简体中文](../README.md) | English
 
-**Current version: v1.1.0** · [Release Notes](../CHANGELOG.md) · [API Guide](API.md) · [Test Report](../reports/1.1.0/README.md) · [Third-party Notices](../NOTICE) · [Release Process](RELEASE_PROCESS.md)
+**Current version: v1.1.0** · [Release Notes](../CHANGELOG.md) · [API Guide](API.md) · [Test Report](../reports/1.1.0/README_EN.md) · [Third-party Notices](../NOTICE) · [Release Process](RELEASE_PROCESS.md)
 
 [PQMagic](https://pqcrypto.dev/) (Post-Quantum Magic) is the first **high-performance post-quantum cryptographic algorithm library** in China that supports the [FIPS 203 204 205](https://csrc.nist.gov/news/2024/postquantum-cryptography-fips-approved) standards, alongside the higher-performance PQC algorithms designed by our team: **Aigis-Enc, Aigis-Sig** ([PKC 2020](https://eprint.iacr.org/2019/510)) and **SPHINCS-Alpha** ([CRYPTO 2023](https://eprint.iacr.org/2022/059)), as well as reference implementations of **Aigis-Enc+, Aigis-Sig+, NEV, NEV-AKE, QIMEN-PIKE, and ReSolveD-alpha**. PQMagic adapts the underlying **Hash Function Components** of standard algorithms to support Chinese commercial cryptography standards while seamlessly integrating with international standards.
 
@@ -139,6 +139,8 @@ Additional notes:
 - **Source layout**: `NEV-AKE` (authenticated key exchange) lives in `kex/nev-ake/std`, `QIMEN-PIKE` in `kem/qimen-pike/std`, other KEMs under `kem/`, and signature schemes under `sig/`.
 
 ### Testing and Benchmarking
+
+> For the full `v1.1.0` build, dual-hash verification, 113-parameter KAT/correctness suite, benchmark measurements, compatibility audit, side-channel checks, and ASan/UBSan results, see the [v1.1.0 Test and Compatibility Report](../reports/1.1.0/README_EN.md) ([简体中文](../reports/1.1.0/README.md)).
 
 #### 1. Correctness and KAT Tests (`pqmagic_test`)
 
